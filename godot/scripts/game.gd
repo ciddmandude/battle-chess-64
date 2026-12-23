@@ -14,7 +14,7 @@ const LOOK := {"last": [null, "ffd84a", 0.34], "chosen": [null, "ffd21f", 0.75],
 
 const SETTINGS := [["fights", "Fights", [["on", true], ["off", false]]], ["flip", "Turn board to each player", [["on", true], ["off", false]]], ["sound", "Sound", [["on", true], ["off", false]]],
 	["lines", "Picture", [["240 lines (N64)", 240], ["480 lines", 480], ["full", 0]]], ["full", "Full screen (F11)", [["on", true], ["off", false]]], ["level", "Computer", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]]]
-const BUTTONS := {JOY_BUTTON_A: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_X: "skip", JOY_BUTTON_START: "start"}
+const BUTTONS := {JOY_BUTTON_A: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "start"}
 const ARROWS := {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT}
 
 var ui := UI.new()
@@ -84,7 +84,7 @@ func _ready() -> void:
 		looks[k].render_priority = 2 if k == "hover" else 1
 	ui.board.gui_input.connect(board_input)
 	ui.board.mouse_exited.connect(func(): hover = -1; paint())
-	ui.chose.connect(on_answer); ui.turned.connect(turn_setting); ui.skipped.connect(skip); ui.menu.connect(pause_menu)
+	ui.chose.connect(on_answer); ui.turned.connect(turn_setting); ui.menu.connect(pause_menu)
 	ui.add_child(title); ui.move_child(title, ui.veil.get_index()) # below the menus: clicks follow this order, not what is drawn in front
 	title.picked.connect(on_title); title.sound.connect(func(s): battle.fx.sfx(s));
 	for d in Input.get_connected_joypads():
@@ -430,7 +430,7 @@ func finish() -> void:
 	if seat() != seat_now: sit()
 	else: place_camera()
 	show_cursor(); paint(); report()
-func skip() -> void:
+func skip() -> void: # for the tests: players always see a scene to its end
 	if busy: finish()
 func reaches(m: Dictionary, s: int) -> bool: # castling may be pointed out by the king's square or by the rook
 	return m.from == chosen and (m.to == s or m.get("castle_from", -1) == s)
@@ -495,7 +495,7 @@ func enter(fresh: bool) -> void:
 	else:
 		playing = true; title.visible = false; ui.close(); seat_now = now().turn; seat_now = seat(); consider()
 	var home := Vector3(HOME_RADIUS, HOME_PHI, home_turn(seat_now))
-	orbit = from; busy = true; cursor = -1; paint(); report(); ui.skip.visible = false # come down from the title view to the player's chair
+	orbit = from; busy = true; cursor = -1; paint(); report() # come down from the title view to the player's chair
 	battle.run(func(r): await glide(r, home); finish())
 func pause_menu(word := "") -> void:
 	if not playing or ui.asking(): return
@@ -597,7 +597,7 @@ func who(side: String) -> String: return "Player 1" if side == "blue" else "Play
 func winner() -> String: return who(over.winner) + " wins" if foe == "" else ("You win" if over.winner == you else "Computer wins")
 func report() -> void:
 	if states.is_empty(): return
-	ui.marker.visible = playing; ui.skip.visible = playing and busy
+	ui.marker.visible = playing and not (busy and not over.is_empty()) # the last scene must not be given away
 	if not playing: return
 	var side: String = now().turn
 	if over.is_empty(): ui.say.text = (who(side) + "'s move" if foe == "" else ("Your move" if yours() else "Computer thinking")) + (": check!" if Rules.in_check(now()) else "")
@@ -609,7 +609,7 @@ func report() -> void:
 	if ui.page == "" and not over.is_empty() and not busy: ui.open("over", winner() + "!" if over.has("winner") else "Draw", over.over, [["New game", "again"], ["Return to title", "title"]], false, true)
 
 # ---------------- who may do what ----------------
-# Everything a player presses arrives here: up, down, left, right, ok, back, start, skip.
+# Everything a player presses arrives here: up, down, left, right, ok, back, start.
 func may(dev: int) -> bool: # only the player whose turn it is moves pieces
 	return playing and yours() and title.slots[0 if now().turn == "blue" else 1] == dev
 func act(dev: int, what: String) -> void:
@@ -629,7 +629,6 @@ func act(dev: int, what: String) -> void:
 	elif not playing: title.act(dev, what)
 	elif not known: return
 	elif what == "start": pause_menu()
-	elif what == "skip": skip()
 	elif busy or not may(dev): return
 	elif what == "ok": choose(cursor)
 	elif what == "back": chosen = -1; note = ""; paint(); report()
@@ -766,8 +765,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			set_option("full", not option_value("full"))
 			if ui.page == "settings": settings_menu(ui.at)
 			return
-		KEY_ENTER, KEY_KP_ENTER: what = "ok"
-		KEY_SPACE: what = "skip" if playing and busy and ui.page == "" else "ok"
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: what = "ok"
 		KEY_ESCAPE: what = "start" if playing and ui.page == "" else "back"
 	if what != "": act(Title.KEYS, what)
 

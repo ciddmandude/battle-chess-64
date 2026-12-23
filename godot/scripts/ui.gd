@@ -1,23 +1,21 @@
 class_name UI extends Control
-# Everything drawn over the board: whose turn it is, Skip, and the menus. Knows nothing about chess.
+# Everything drawn over the board: whose turn it is and the menus. Knows nothing about chess.
 # All sizes are for a picture of 240 lines, at least 320 across (Game.fit). The font needs 8 of those lines, or 16.
 # Menus are lists of buttons steered by Game, so mouse, keyboard and controllers all work them the same way.
 signal chose(value: String) # a menu line was picked
 signal turned(value: String, by: int) # left or right on a menu line
 signal menu # the turn marker was clicked
-signal skipped
 
 const NAVY := Color("14257e")
 const CREAM := Color("fff6dc")
 const GOLD := Color("ffc21f")
 const TEAM := {"blue": Color("1c49ff"), "red": Color("f01c24"), "": Color("8f93a8")}
-const PAD := {"A": Color("1f7f14"), "B": Color("cf1822"), "X": Color("2f6fe0")}
+const PAD := {"A": Color("1f7f14"), "B": Color("cf1822")}
 var board := TextureRect.new() # the 3D picture, stretched softly
 var marker := PanelContainer.new()
 var chip := Panel.new()
 var say := Label.new()
 var hint := Label.new()
-var skip := Button.new()
 var veil := ColorRect.new() # dims the game behind a menu
 var panel := PanelContainer.new()
 var heading := Label.new()
@@ -81,9 +79,6 @@ func _init() -> void:
 	chip.custom_minimum_size = Vector2(8, 8); chip.size_flags_vertical = SIZE_SHRINK_CENTER; chip.mouse_filter = MOUSE_FILTER_IGNORE; h.add_child(chip)
 	h.add_child(say); h.add_child(hint); hint.uppercase = true; hint.add_theme_color_override("font_color", GOLD); say.uppercase = true
 
-	skip.text = "SKIP (SPACE OR X)"; skip.focus_mode = FOCUS_NONE; skip.pressed.connect(func(): skipped.emit()); add_child(skip)
-	skip.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 4); skip.grow_horizontal = GROW_DIRECTION_BEGIN; skip.grow_vertical = GROW_DIRECTION_BEGIN
-
 	veil.set_anchors_preset(PRESET_FULL_RECT); veil.visible = false; add_child(veil)
 	veil.add_child(panel); panel.grow_horizontal = GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); panel.add_child(v)
@@ -119,8 +114,6 @@ func open(name_: String, title: String, text: String, items: Array, upright := t
 	panel.reset_size()
 	panel.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM if low else PRESET_CENTER, PRESET_MODE_MINSIZE, 5)
 	panel.grow_vertical = GROW_DIRECTION_BEGIN if low else GROW_DIRECTION_BOTH
-func _ready() -> void: # its size is only known once the font is in place
-	skip.reset_size(); skip.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 4)
 static func wrap_words(text: String) -> String: # lines of about the same length, so no word is left on its own
 	var out := []
 	for l in text.split("\n"):
