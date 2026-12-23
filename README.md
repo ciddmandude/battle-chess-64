@@ -1,0 +1,48 @@
+# Battle Chess 64
+
+Chess where the pieces walk across the board and fight for their squares, in the style of an N64 game. Made in Godot.
+
+**[Download for Windows](https://github.com/ciddmandude/battle-chess-64/releases/latest)**: get the zip, unzip it and open `Battle Chess 64.exe`. Nothing needs installing. Windows may show a warning the first time, because the program is not signed.
+
+![Title screen](docs/title.jpg)
+
+| | |
+|---|---|
+| ![The queen faces a knight](docs/queen.jpg) | ![A knight strikes a pawn](docs/knight.jpg) |
+| ![Choosing a move on the board](docs/board.jpg) | |
+
+## What's in it
+
+- An animated fight for every capture, and an ending for checkmate
+- Two players on one PC, or one against the computer on easy, medium or hard
+- Mouse and keyboard, or Xbox controllers
+- All the rules, including castling, en passant and promotion
+- Eight save slots, and moves can be taken back
+- 240-line picture, 4:3 screen and a CRT filter, all of which can be changed in Settings
+
+## How to play
+
+Choose New game, then join as Player 1 (blue, moves first) or Player 2 (red). If only one player joins, the computer plays the other side.
+
+| | Mouse and keyboard | Xbox controller |
+|---|---|---|
+| Join | Click a box | Left or right, then A |
+| Choose a piece, then a square | Click, or arrow keys and Enter | Left stick or D-pad, then A |
+| Put a piece back | Click an empty square | B |
+| Look around | Drag, and the wheel to zoom | Right stick, and triggers to zoom |
+| Menu | Esc, or click the bar at the top | Start |
+| Full screen | F11 | In Settings |
+
+Squares you can move to are marked green, and captures red. To castle, pick up the king and choose a blue mark.
+
+## Working on the game
+
+Open `godot/project.godot` in [Godot 4.8](https://godotengine.org/) and press F5. [godot/README.md](godot/README.md) explains where things are, how to build the .exe and how to run the tests.
+
+The files outside `godot/` are an earlier browser version that the animations came from.
+
+## Credits
+
+The font is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](godot/assets/fonts/OFL.txt).
+
+This is a fan-made game. It is not connected to the makers of the original Battle Chess, or to Nintendo.
