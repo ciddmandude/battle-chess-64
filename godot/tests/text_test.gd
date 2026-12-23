@@ -103,6 +103,7 @@ func tour() -> void:
 	t.slots = [-9, 20]; t.aims = {21: 0, 22: 0}; t.draw_all(); await look("join_computer_two")
 	t.slots = [-1, -9]; t.aims = {21: 1, 22: 1}; t.draw_all(); await look("join_mouse")
 	t.slots = [20, -9]; t.aims = {-1: 1}; t.fresh = false; t.draw_all(); await look("join_keys")
+	t.slots = [-1, -9]; t.aims = {}; t.draw_all(); await look("join_one"); g.on_title("start"); await look("cpu"); g.ui.close()
 	t.pads = []; t.aims = {}; t.slots = [-1, -1]; g.new_game(); g.skip(); await look("play"); g.commit(g.find_move(8, 16)); await look("busy"); check("Skip is showing", g.ui.skip.is_visible_in_tree() and g.ui.skip.size.y < 16); g.skip(); g.new_game(); g.skip()
 	var many := []
 	for i in 398: many.append([0, 0, ""])

@@ -53,8 +53,10 @@ static func guide(parts: Array) -> HBoxContainer: # words with controller button
 	h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 4); h.mouse_filter = MOUSE_FILTER_IGNORE
 	for p in parts: h.add_child(badge(p) if PAD.has(p) else label(p))
 	return h
-static func paint_button(b: Button, lit: bool, side := 5) -> void:
-	for s in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(s, box(GOLD if lit else CREAM, 2, 1, Vector2(side, 3), Color.WHITE if lit else CREAM))
+static func paint_button(b: Button, lit: bool) -> void:
+	for s in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(s, box(GOLD if lit else CREAM, 2, 1, Vector2(5, 3), Color.WHITE if lit else CREAM))
+static func pointing(b: Button, then: Callable) -> void: # only a mouse that really moves: a menu may open under one lying still
+	b.gui_input.connect(func(e): if e is InputEventMouseMotion and e.relative != Vector2.ZERO: then.call())
 static func make_theme() -> Theme:
 	var font: FontFile = load("res://assets/fonts/PressStart2P-Regular.ttf")
 	var th := Theme.new()
@@ -103,12 +105,12 @@ func open(name_: String, title: String, text: String, items: Array, upright := t
 		var b := Button.new()
 		b.text = items[i][0].to_upper(); b.focus_mode = FOCUS_NONE; b.disabled = items[i].size() > 2 and items[i][2]; b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		b.set_meta("value", items[i][1])
-		b.pressed.connect(func(): chose.emit(items[i][1])); b.mouse_entered.connect(func(): light(i))
+		b.pressed.connect(func(): chose.emit(items[i][1])); pointing(b, func(): light(i))
 		lines.append(b); extras.append(null)
 		if items[i].size() < 4: rows.add_child(b); continue
 		var x := Button.new()
 		x.text = items[i][3][0].to_upper(); x.focus_mode = FOCUS_NONE; x.mouse_default_cursor_shape = CURSOR_POINTING_HAND; x.set_meta("value", items[i][3][1])
-		x.pressed.connect(func(): chose.emit(items[i][3][1])); x.mouse_entered.connect(func(): light(i, true))
+		x.pressed.connect(func(): chose.emit(items[i][3][1])); pointing(x, func(): light(i, true))
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 2); h.add_child(b); h.add_child(x); b.size_flags_horizontal = SIZE_EXPAND_FILL
 		rows.add_child(h); extras[i] = x
 	at = -1

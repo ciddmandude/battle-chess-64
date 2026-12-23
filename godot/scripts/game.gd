@@ -86,7 +86,7 @@ func _ready() -> void:
 	ui.board.mouse_exited.connect(func(): hover = -1; paint())
 	ui.chose.connect(on_answer); ui.turned.connect(turn_setting); ui.skipped.connect(skip); ui.menu.connect(pause_menu)
 	ui.add_child(title); ui.move_child(title, ui.veil.get_index()) # below the menus: clicks follow this order, not what is drawn in front
-	title.picked.connect(on_title); title.sound.connect(func(s): battle.fx.sfx(s)); title.levelled.connect(func(l): keep("level", l))
+	title.picked.connect(on_title); title.sound.connect(func(s): battle.fx.sfx(s));
 	for d in Input.get_connected_joypads():
 		if Input.is_joy_known(d): title.plug(d)
 	Input.joy_connection_changed.connect(plugged)
@@ -481,7 +481,9 @@ func on_title(what: String) -> void:
 	match what:
 		"continue": load_menu()
 		"new": title.gather(true)
-		"start": enter(title.fresh)
+		"start":
+			if title.joined() == 1: ui.open("cpu", "CPU difficulty", "", Title.LEVELS.map(func(l): return [l, "cpu " + l]) + [["Back", "back"]], true, false, Title.LEVELS.find(title.level))
+			else: enter(title.fresh)
 		"settings": settings_menu()
 		"quit": get_tree().quit()
 func enter(fresh: bool) -> void:
@@ -557,6 +559,7 @@ func on_answer(a: String) -> void:
 	if w.size() < 2: return
 	var n := int(w[1])
 	match w[0]:
+		"cpu": title.level = w[1]; keep("level", w[1]); ui.close(); enter(title.fresh)
 		"save": save_to(n)
 		"replace": save_to(n, true)
 		"load": load_from(n)
@@ -599,7 +602,7 @@ func report() -> void:
 	var side: String = now().turn
 	if over.is_empty(): ui.say.text = (who(side) + "'s move" if foe == "" else ("Your move" if yours() else "Computer thinking")) + (": check!" if Rules.in_check(now()) else "")
 	else: ui.say.text = "Checkmate! " + winner() if over.has("winner") else "Draw"
-	ui.hint.text = note if note != "" else "Esc or Start: menu"; ui.hint.visible = note != "" or (moves.size() < 2 and over.is_empty() and not Rules.in_check(now())); ui.say.visible = note == ""
+	ui.hint.text = note; ui.hint.visible = note != ""; ui.say.visible = note == ""
 	ui.set_chip(over.get("winner", "") if not over.is_empty() else side)
 	ui.marker.reset_size()
 	if ui.page == "over" and (over.is_empty() or busy): ui.close()

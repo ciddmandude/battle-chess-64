@@ -1,7 +1,6 @@
 class_name Title extends Control
 # Two screens: the main menu, then a box for each player to join. Devices: KEYS is mouse and keyboard, 0 and up are controllers.
 signal picked(what: String) # "new", "continue", "settings", "quit"; "start" once players have joined
-signal levelled(level: String)
 signal sound(what: String)
 
 const NOBODY := -9
@@ -52,7 +51,7 @@ func _init() -> void:
 func button(text: String, value: String, into: Container, i: int) -> Button:
 	var b := Button.new(); b.text = text.to_upper(); b.focus_mode = FOCUS_NONE; b.set_meta("value", value); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	if into == main: b.custom_minimum_size.x = 100
-	b.pressed.connect(func(): choose(value)); b.mouse_entered.connect(func(): light(i)); into.add_child(b)
+	b.pressed.connect(func(): choose(value)); UI.pointing(b, func(): light(i)); into.add_child(b)
 	return b
 func open(resumable: bool) -> void: # the main menu
 	can_continue = resumable; visible = true; joining = false; show_screen()
@@ -99,8 +98,6 @@ func act(dev: int, what: String) -> void:
 	if dev in slots:
 		match what:
 			"left", "right": step(-1 if what == "left" else 1)
-			"up", "down":
-				if joined() == 1: set_level(LEVELS[clampi(LEVELS.find(level) + (1 if what == "up" else -1), 0, 2)])
 			"back": leave(dev)
 			"ok", "start": press()
 		return
@@ -120,8 +117,6 @@ func step(by: int) -> void:
 	sound.emit("step"); draw_menu()
 func light(i: int) -> void:
 	if not buttons()[i].disabled: at = i; draw_menu()
-func set_level(l: String) -> void:
-	if l != level: level = l; levelled.emit(l); sound.emit("step"); draw_all()
 
 # ---------------- drawing ----------------
 func name_of(dev: int) -> String: return "Mouse + keyboard" if dev == KEYS else "Controller %d" % (pads.find(dev) + 1)
@@ -146,14 +141,7 @@ func draw_all() -> void:
 			v.add_child(UI.label(name_of(dev), 8, UI.GOLD))
 			v.add_child(UI.label("Click or Esc\nto back out") if dev == KEYS else UI.guide(["B", "to back out"]))
 			continue
-		if joined() == 1:
-			v.add_child(UI.label("Computer plays\nif nobody joins", 8, UI.GOLD))
-			var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 2); h.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(h)
-			for l in LEVELS:
-				var b := Button.new(); b.text = l.to_upper(); b.focus_mode = FOCUS_NONE; UI.paint_button(b, l == level, 2); b.pressed.connect(set_level.bind(l)); h.add_child(b)
-			v.add_child(UI.label("Up/down: level"))
-		if pointed.is_empty():
-			if joined() == 0 or not KEYS in slots: v.add_child(UI.label("Click to join"))
+		if pointed.is_empty(): v.add_child(UI.label("Not joined" if KEYS in slots else "Click to join"))
 		for d in pointed: v.add_child(token(d) if d != KEYS else UI.label("Enter to join"))
 		if pointed.any(func(d): return d >= 0): v.add_child(UI.guide(["A", "to join"]))
 	clear(middle)

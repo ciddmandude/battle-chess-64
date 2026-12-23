@@ -14,6 +14,10 @@ func click(p: Vector2) -> void: # a place on the screen
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = p; e.global_position = p; root.push_input(e, true)
 	for i in 2: await process_frame
+func rest(p: Vector2, by := Vector2.ZERO) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = g.frame.get_global_transform() * p; m.global_position = m.position; m.relative = by; root.push_input(m, true)
+	for i in 2: await process_frame
 func line(i: int) -> void: await click(g.ui.lines[i].get_global_rect().get_center())
 func item(i: int) -> void: await click(g.title.items[i].get_global_rect().get_center())
 func second(i: int) -> void: await click(g.ui.extras[i].get_global_rect().get_center())
@@ -44,7 +48,9 @@ func run() -> void:
 	await item(1); check("New game goes to joining", g.title.joining)
 	await start(1); check("joining: Back", not g.title.joining)
 	await item(1); await click(g.title.boxes[0].get_global_rect().position + Vector2(12, 9)); check("joining: click a box", g.title.slots == [-1, -9])
-	await start(0); check("joining: Start game", g.playing); g.skip(); g.opponent("", "blue"); await process_frame
+	await start(0); check("one player: asks the difficulty", g.ui.page == "cpu" and not g.playing)
+	await line(3); check("difficulty: Back", g.ui.page == "" and g.title.joining)
+	await start(0); await line(1); check("joining: Start game", g.playing and g.foe == "medium"); g.skip(); g.opponent("", "blue"); await process_frame
 	await menu(); check("turn marker opens the menu; nothing to save yet", g.ui.page == "pause" and g.ui.lines[1].disabled)
 	await line(3); check("pause: Settings", g.ui.page == "settings")
 	await line(g.ui.lines.size() - 1); check("settings: Back to pause", g.ui.page == "pause")
@@ -54,7 +60,7 @@ func run() -> void:
 	await line(2); check("saved in the slot I picked", g.ui.page == "pause" and g.slot == 3 and not g.read_slot(3).is_empty() and g.ui.words.text.contains("slot 3"))
 	await line(5); check("saved: Return to title asks nothing", g.title.visible and not g.title.items[0].disabled)
 	await item(0); await line(0); check("load it", g.title.joining and g.texts == ["e4", "e5"])
-	await start(0); g.skip(); g.opponent("", "blue"); await process_frame; await move("g1", "f3")
+	await start(0); await line(0); g.skip(); g.opponent("", "blue"); await process_frame; await move("g1", "f3")
 	await menu(); await line(5); check("unsaved: Return to title warns", g.ui.page == "leave" and g.playing)
 	await snap("leave")
 	await line(2); check("Keep playing", g.ui.page == "pause"); await line(0)
@@ -82,5 +88,14 @@ func run() -> void:
 	await line(1); check("win screen: Return to title", g.title.visible and not g.playing)
 	g.new_game(); g.title.slots = [40, -9]; g.lost_check(); await process_frame
 	await line(0); check("controller off: Return to title", g.title.visible and not g.playing)
+	g.new_game(); g.skip(); g.pause_menu(); await process_frame # a pointer lying still must not move the highlight of a menu that opens under it
+	var spots := range(6).map(func(i): return g.ui.lines[i].get_global_rect().get_center())
+	var jumps := 0
+	for p in spots:
+		g.ui.close(); await rest(p); g.pause_menu(); await process_frame
+		await rest(p) # Godot itself sends such a move of nothing now and then
+		if g.ui.at != 0: jumps += 1
+	check("a resting pointer leaves the highlight alone (%d jumps)" % jumps, jumps == 0)
+	await rest(spots[3] + Vector2(3, 0), Vector2(3, 0)); check("moving it picks the line", g.ui.at == 3)
 	DirAccess.remove_absolute(g.folder)
 	quit(bad)
