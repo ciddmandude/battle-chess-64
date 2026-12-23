@@ -13,7 +13,7 @@ Chess where the pieces walk across the board and fight for their squares, in the
 
 ## What's in it
 
-- An animated fight for every capture, and an ending for checkmate
+- An animated fight for every capture, with three different attacks for each piece, and an ending for checkmate
 - Two players on one PC, or one against the computer on easy, medium or hard
 - Mouse and keyboard, or Xbox controllers
 - All the rules, including castling, en passant and promotion

@@ -3,6 +3,8 @@
 Open `project.godot` in Godot, press F5 to play. The finished program is `../build/Battle Chess 64.exe`.
 
 - `data/<piece>.json`: animation keys, attack settings. Edit numbers here to retime a move.
+- `scripts/moves.gd`: extra attacks, defeats and victory poses. `Game.deal` takes turns through these and the originals in random order.
+- The move tester is `demo.tscn` (F6 in Godot), built with `--export-release "Move tester"`. After changing an attack, run `moves_test` with `-- ranges` to measure again how far apart the two stand, then without it to check.
 - `scripts/loops.gd`: idle and walking. `scripts/battle.gd`: fight scenes and cameras.
 - `pieces/*.tscn`: the models. `scripts/rules.gd`: chess rules. `scripts/title.gd`: the title screen and joining. `scripts/game.gd`: the game, menus and controls. `scripts/ui.gd`: how menus look.
 - `scripts/brain.gd`: the computer player. `LEVELS` at the top sets how far each level looks ahead, its time limit in ms, and how much Easy misjudges (`noise`).

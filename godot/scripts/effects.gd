@@ -82,13 +82,14 @@ func poof(at: Vector3) -> void:
 		var s := 0.7 + randf() * 0.9
 		add("puff", at + Vector3(0, 0.2, 0), {"life": 0.5 + randf() * 0.4, "v": Vector3(cos(a) * s, 0.4 + randf() * 1.4, sin(a) * s), "s0": 0.65, "s1": 0.2, "spin": 1.0})
 	for i in 5: add("spark", at, {"life": 0.8, "v": Vector3((randf() - 0.5) * 2.4, 2.6 + randf(), (randf() - 0.5) * 2.4), "g": 5.0, "s0": 0.24, "s1": 0.1, "spin": 6.0})
-func bolt(from: Vector3, to: Vector3, color: Color, landed: Callable) -> void:
-	bolts.append({"from": from, "to": to, "t": 0.0, "color": color, "landed": landed})
+func bolt(from: Vector3, to: Vector3, color: Color, landed: Callable, pic := "glow", takes := 0.2) -> void:
+	bolts.append({"from": from, "to": to, "t": 0.0, "color": color, "landed": landed, "pic": pic, "takes": takes})
 func update(dt: float) -> void:
 	for b in bolts.duplicate():
-		b.t += dt / 0.2
+		b.t += dt / b.takes
 		var p: Vector3 = b.from.lerp(b.to, minf(1, b.t))
-		add("glow", p, {"life": 0.12, "s0": 0.75, "s1": 0.3, "color": b.color}); add("glow", p, {"life": 0.35, "s0": 0.3, "s1": 0.05, "color": b.color, "spin": 8.0})
+		if b.pic == "heart": add("heart", p + Vector3(0, sin(b.t * PI * 3) * 0.12, 0), {"life": 0.05, "s0": 0.5, "s1": 0.5, "roll": 0.0}); add("spark", p, {"life": 0.35, "s0": 0.16, "s1": 0.04, "spin": 8.0})
+		else: add("glow", p, {"life": 0.12, "s0": 0.75, "s1": 0.3, "color": b.color}); add("glow", p, {"life": 0.35, "s0": 0.3, "s1": 0.05, "color": b.color, "spin": 8.0})
 		if b.t >= 1:
 			bolts.erase(b); b.landed.call()
 	var alive: Array[Dictionary] = []

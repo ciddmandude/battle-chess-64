@@ -66,6 +66,7 @@ static func v3(a) -> Vector3:
 static func load_kind(k: String) -> Dictionary:
 	if library.has(k): return library[k]
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % k))
+	Moves.add(k, d)
 	for c in d.base: d.base[c] = v3(d.base[c])
 	for p in d.poses.values():
 		for c in p: p[c] = v3(p[c])
@@ -185,7 +186,8 @@ func update(dt: float) -> void:
 func in_trail(at: float) -> bool:
 	return clip.get("trail", []).any(func(r): return at > r[0] and at < r[1])
 func trail_point() -> void:
-	if on_trail != null and n.has("TipA"): on_trail.call(n.TipA.global_position, n.TipB.global_position)
+	if on_trail != null and clip.has("tips"): on_trail.call(weapon.global_transform * Vector3(0, clip.tips[0], 0), weapon.global_transform * Vector3(0, clip.tips[1], 0))
+	elif on_trail != null and n.has("TipA"): on_trail.call(n.TipA.global_position, n.TipB.global_position)
 # the body lags when the piece starts, tips and settles when it stops
 func sway(dt: float) -> void:
 	if dt <= 0: return

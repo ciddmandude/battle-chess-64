@@ -20,6 +20,8 @@ func go() -> void:
 	var kinds := {}
 	var cost := 0
 	var steps := 0
+	var used := {}
+	var bumps := {}
 	while Time.get_ticks_msec() - t0 < 40000:
 		if not g.over.is_empty() or g.texts.size() > 160:
 			var e: String = g.over.get("over", "long game"); ends[e] = ends.get(e, 0) + 1; g.new_game(); continue
@@ -45,14 +47,29 @@ func go() -> void:
 				# just before the scene ends, note where the animation itself left everyone
 				if g.battle.script_now: before(g)
 				g.advance(1 / 30.0); i += 1
+				# nobody still standing on the board may be in the loser's way, and nothing stays hanging in the air beyond it
+				var b: Actor = g.battle.B
+				if b and g.battle.A: used[g.battle.A.kind + " " + g.battle.attack_name()] = true
+				if b == null or not b.visible or not b.clip_name in LOSING: continue
+				var at: Vector3 = g.battle.middle(b)
+				if b.position.y < Battle.GRASS + 0.001: off[n] = true
+				if maxf(absf(at.x), absf(at.z)) > 7.9 and at.y < 3 and b.done and b.position.y > Battle.GRASS + 0.001: bumps["left in the air: " + b.clip_name] = true
+				for o in g.cast.values():
+					if o != b and o != g.battle.A and o.visible and at.y < 2 and Vector2(o.position.x - at.x, o.position.z - at.z).length() < 0.7: bumps["%s through %s" % [b.clip_name, o.kind]] = true
 			cost += Time.get_ticks_usec() - t; steps += i
 			if i >= 1800: bad += 1; print("FAIL stuck: ", what); g.skip()
 			if not matches(g, seen): bad += 1; print("FAIL wrong places after: ", what)
 		before(g)
 		if not matches(g, seen): bad += 1; print("FAIL board differs from rules after: ", what)
 		n += 1
+	for x in bumps: bad += 1; print("FAIL ", x)
+	var all := 0
+	for k in Moves.ATTACKS: all += 3
+	print("ok   %d of %d attacks seen, %d losers fell off the board" % [used.size(), all, off.size()])
 	print("%d moves, %d kinds, %d faults, %.2f ms a frame, ends %s" % [n, kinds.size(), bad, cost / 1000.0 / steps, ends])
 	quit(bad)
+const LOSING := ["knock", "flat", "zap", "nail", "skid", "trip", "cannon", "shrink", "squeeze", "dizzy", "swoon"]
+var off := {}
 var seen := {}
 func before(g: Game) -> void:
 	seen = {}

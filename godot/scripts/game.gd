@@ -27,6 +27,8 @@ var screen := SubViewport.new() # everything you see, drawn with as many lines a
 var port := SubViewport.new() # the 3D part of it
 var battle := Battle.new()
 var trees: Array[Node3D] = []
+var packs := {} # attacks and victory poses still to come, by piece
+var dealt := {} # the last one of each
 var lines := 240
 var shape := "4:3" # of the picture; the rest of the window is black
 var fights := true
@@ -322,10 +324,17 @@ func animate(r: Runner, m: Dictionary) -> void:
 		var q := actor(now().board[m.to])
 		q.position = end; q.rotation.y = facing(q.side); q.last_p = null
 		await battle.wait(r, 0.25)
-		battle.fx.sfx("win"); q.play("victory", 0.1)
+		battle.fx.sfx("win"); q.play(deal(q.kind + " wins", Moves.wins(q.kind)), 0.1)
 		await battle.until(r, func(): return q.clip_name == "idle")
 	elif not m.has("castle_from"): await settle(r, a)
 	await outcome(r)
+func deal(what: String, all: Array) -> String: # like a pack of cards: every one comes up before any comes again
+	var pack: Array = packs.get(what, [])
+	if pack.is_empty():
+		pack = all.duplicate(); pack.shuffle()
+		if pack.size() > 1 and pack[-1] == dealt.get(what): pack.reverse() # not twice running
+	packs[what] = pack; dealt[what] = pack.pop_back()
+	return dealt[what]
 func capture(r: Runner, m: Dictionary, a: Actor, route: Array, end: Vector3) -> void:
 	var b: Actor = cast[m.captured.id]
 	var spot := where(m.cap_sq)
@@ -338,6 +347,7 @@ func capture(r: Runner, m: Dictionary, a: Actor, route: Array, end: Vector3) -> 
 		battle.fx.poof(battle.middle(b)); battle.fx.sfx("poof"); battle.reveal(b, false)
 		await travel(r, a, [end], 1.4)
 		return
+	battle.choice = deal(a.kind, Moves.fighting(a)); battle.win = deal(a.kind + " wins", Moves.wins(a.kind))
 	battle.stage(a, b, spot, dir)
 	var gap := maxf(TILE, battle.reach_of())
 	a.mood = "angry"
@@ -365,8 +375,8 @@ func outcome(r: Runner) -> void: # check, mate, and the change of sides
 		await battle.wait(r, 1.6)
 		battle.shot = null; show_all(gone); place_camera(); battle.drop_loose(); battle.fx.sfx("win")
 		for w in cast.values():
-			if w.side == over.winner: w.play("victory", 0.1); w.t = randf() * 0.25
-		await battle.wait(r, 2.4)
+			if w.side == over.winner: w.play(Moves.wins(w.kind).pick_random(), 0.1); w.t = randf() * 0.25
+		await battle.wait(r, 2.6)
 	elif not over.is_empty():
 		await battle.wait(r, 0.2)
 		battle.fx.sfx("lose")
