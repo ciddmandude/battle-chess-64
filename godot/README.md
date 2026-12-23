@@ -8,6 +8,8 @@ Open `project.godot` in Godot, press F5 to play. The finished program is `../bui
 - `scripts/loops.gd`: idle and walking. `scripts/battle.gd`: fight scenes and cameras.
 - `pieces/*.tscn`: the models. `scripts/rules.gd`: chess rules. `scripts/title.gd`: the title screen and joining. `scripts/game.gd`: the game, menus and controls. `scripts/ui.gd`: how menus look.
 - `scripts/brain.gd`: the computer player. `LEVELS` at the top sets how far each level looks ahead, its time limit in ms, and how much Easy misjudges (`noise`).
+- Network games: `scripts/net.gd` is the connection and finding games at home; `scripts/router.gd` opens the router; `scripts/online.gd` has the menus and keeps the two boards equal. The host's list of moves is the true one. Raise `Net.VERSION` when the messages change. Hosting uses the UDP port the host entered (24640 at first), and 24639 to be found at home.
+- `net_test` plays two copies in one program, `pair_test` in two. They stay on 127.0.0.1 and use a pretend router, so they never open the real one.
 - Rebuild the program: `godot --headless --path . --export-release "Windows Desktop" "E:/Battle Chess/build/Battle Chess 64.exe"`. If it says it can't open the `.tmp` file, run it again, or export to another folder and move the file over.
 - Tests are in `tests/`; the first line of each says how to run it. `pose_test` and `fight_test` compare against the originally approved motion, so they are meant to fail if you retime a move on purpose.
 - The font is Press Start 2P (`assets/fonts/`), free to ship under the SIL Open Font License. The licence must travel with the game: copy `assets/fonts/OFL.txt` to `../build/Press Start 2P license.txt` and hand out both files together.

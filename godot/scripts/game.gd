@@ -14,11 +14,13 @@ const LOOK := {"last": [null, "ffd84a", 0.34], "chosen": [null, "ffd21f", 0.75],
 
 const SETTINGS := [["fights", "Fights", [["on", true], ["off", false]]], ["flip", "Turn board to each player", [["on", true], ["off", false]]], ["sound", "Sound", [["on", true], ["off", false]]],
 	["lines", "Picture", [["240 lines (N64)", 240], ["480 lines", 480], ["full", 0]]], ["shape", "Aspect ratio", [["fill", "fill"], ["4:3", "4:3"], ["16:9", "16:9"]]], ["crt", "CRT filter", [["off", 0], ["light", 1], ["full", 2]]], ["full", "Full screen (F11)", [["on", true], ["off", false]]], ["level", "Computer", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]]]
-const BUTTONS := {JOY_BUTTON_A: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "start"}
+const BUTTONS := {JOY_BUTTON_A: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "start", JOY_BUTTON_Y: "talk", JOY_BUTTON_X: "erase"}
 const ARROWS := {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT}
 
 var ui := UI.new()
 var title := Title.new()
+var link := Online.new(self) # a game against another PC
+var by_pad := false # the last button pressed was on a controller
 var playing := false # false on the title screen
 var sticks := {} # controller -> what it is holding down
 var last_spot := {} # side -> where its marker was last
@@ -56,6 +58,7 @@ var options: Array = [] # legal moves right now
 var cast := {} # rules piece id -> animated piece
 var spare: Array[Actor] = []
 var busy := false
+var moving := false # busy with a move, not just with the camera
 var chosen := -1
 var note := "" # a word about castling, beside whose turn it is
 var cursor := -1
@@ -190,6 +193,7 @@ func load_from(n: int) -> void:
 	ui.close(); sync(); title.gather(false)
 func leave(to: String) -> void: # nothing is saved by itself, so ask before a game is lost
 	leaving = to
+	if to == "again" and link.on: leaving = ""; link.ask("again"); return # nothing is lost until the other player agrees
 	if not unsaved(): go(); return
 	ui.open("leave", "This game is not saved", "Leave now and it will be lost." if slot == 0 else "Moves since your last save will be lost.", [["Save game", "save"], ["Leave without saving", "drop"], ["Keep playing", "back"]])
 func go() -> void:
@@ -206,6 +210,13 @@ func load_options() -> void:
 	for k in [["fights", true], ["flip", true], ["sound", true], ["full", false], ["lines", 240], ["shape", "4:3"], ["crt", 2]]: set_option(k[0], c.get_value("game", k[0], k[1]), false)
 	var l: String = c.get_value("game", "level", "easy")
 	if l in Title.LEVELS: title.level = l
+	for k in [["host_port", str(Net.PORT)], ["join_port", str(Net.PORT)], ["join_ip", ""]]:
+		var v := str(c.get_value("game", k[0], k[1]))
+		if not (Net.good_ip(v) if k[0] == "join_ip" else Net.good_port(v)): v = k[1]
+		match k[0]:
+			"host_port": link.host_port = int(v)
+			"join_port": link.to_port = v
+			"join_ip": link.to_ip = v
 func keep(what: String, value) -> void:
 	if not persist: return
 	var c := ConfigFile.new()
@@ -388,7 +399,7 @@ func outcome(r: Runner) -> void: # check, mate, and the change of sides
 # ---------------- camera ----------------
 func home_turn(side: String) -> float: return PI if side == "blue" else 0.0
 func seat() -> String:
-	if foe != "": return you
+	if foe != "" or link.on: return you
 	return now().turn if flip and over.is_empty() else seat_now
 func sit() -> void: # straight to the right side of the board
 	seat_now = seat(); orbit = Vector3(HOME_RADIUS, HOME_PHI, home_turn(seat_now)); place_camera()
@@ -412,9 +423,9 @@ func glide(r: Runner, to: Vector3) -> void:
 	r.dt = 0
 
 # ---------------- the computer ----------------
-func yours() -> bool: return foe == "" or now().turn == you
+func yours() -> bool: return (foe == "" and not link.on) or now().turn == you
 func consider() -> void: # its turn: start thinking right away, while your move still plays out
-	if not playing or yours() or not over.is_empty() or brain != null: return
+	if not playing or foe == "" or yours() or not over.is_empty() or brain != null: return
 	brain = Brain.new(); thread = Thread.new(); pause = 0.4
 	thread.start(brain.think.bind(states.duplicate(), foe))
 func forget() -> void: # the position changed under it
@@ -430,7 +441,7 @@ func reply(dt: float) -> void: # plays its move once it has one and the board is
 	var m := find_move(a.from, a.to, a.promo) if not a.is_empty() else {}
 	if m.is_empty(): strays += 1; push_error("computer gave no legal move"); m = options.pick_random()
 	commit(m)
-func _exit_tree() -> void: forget()
+func _exit_tree() -> void: forget(); link.finish()
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: # the window's own X; a second time always closes
 		if leaving == "quit" and ui.page == "leave": get_tree().quit()
@@ -439,7 +450,7 @@ func _notification(what: int) -> void:
 # ---------------- playing a move ----------------
 func commit(m: Dictionary) -> void:
 	last_spot[m.piece.color] = m.to; cursor = -1; note = ""
-	chosen = -1; record(m); busy = true; consider(); paint(); report()
+	chosen = -1; record(m); busy = true; moving = true; link.moved(m) if link.on else consider(); paint(); report()
 	battle.run(func(r): await animate(r, m); finish())
 func finish() -> void:
 	busy = false; sync()
@@ -476,12 +487,13 @@ func choose(s: int) -> void:
 func undo() -> void:
 	note = ""
 	if not can_undo(): return
+	if link.on: link.ask("undo"); return
 	forget(); busy = false; chosen = -1; ui.close()
 	while true: # against the computer, back to your own last choice
 		states.pop_back(); moves.pop_back(); keys.pop_back(); texts.pop_back()
 		if yours(): break
 	refresh(); sync(); sit(); show_cursor(); paint(); report()
-func can_undo() -> bool: return moves.any(func(m): return foe == "" or m.piece.color == you)
+func can_undo() -> bool: return moves.any(func(m): return (foe == "" and not link.on) or m.piece.color == you)
 func new_game(st := Rules.start()) -> void:
 	note = ""
 	playing = true; title.visible = false; ui.close(); last_spot = {}
@@ -489,7 +501,7 @@ func new_game(st := Rules.start()) -> void:
 
 # ---------------- title screen and menus ----------------
 func to_title() -> void:
-	forget(); playing = false; busy = false; chosen = -1; cursor = -1; hover = -1; ui.close()
+	forget(); link.quiet(); playing = false; busy = false; chosen = -1; cursor = -1; hover = -1; ui.close()
 	begin(); slot = 0; saved = ""; leaving = ""
 	sync(); orbit = Vector3(13.5, 1.1, orbit.z); place_camera()
 	title.open(has_saves()); paint(); report()
@@ -497,6 +509,7 @@ func on_title(what: String) -> void:
 	match what:
 		"continue": load_menu()
 		"new": title.gather(true)
+		"net": link.menu()
 		"start":
 			if title.joined() == 1: ui.open("cpu", "CPU difficulty", "", Title.LEVELS.map(func(l): return [l, "cpu " + l]) + [["Back", "back"]], true, false, Title.LEVELS.find(title.level))
 			else: enter(title.fresh)
@@ -511,7 +524,7 @@ func enter(fresh: bool) -> void:
 	else:
 		playing = true; title.visible = false; ui.close(); seat_now = now().turn; seat_now = seat(); consider()
 	var home := Vector3(HOME_RADIUS, HOME_PHI, home_turn(seat_now))
-	orbit = from; busy = true; cursor = -1; paint(); report() # come down from the title view to the player's chair
+	orbit = from; busy = true; moving = false; cursor = -1; paint(); report() # come down from the title view to the player's chair
 	battle.run(func(r): await glide(r, home); finish())
 func pause_menu(word := "") -> void:
 	if not playing or ui.asking(): return
@@ -526,7 +539,7 @@ func pause_menu(word := "") -> void:
 		if list != "": gone += "\n%s lost: %s" % [c.capitalize(), list]
 	var said := ""
 	for i in range(maxi(0, texts.size() - texts.size() % 2 - 6), texts.size()): said += (("" if said == "" else "\n") + "%d. " % (i / 2 + 1) if i % 2 == 0 else " ") + texts[i]
-	ui.open("pause", "Paused", (word + "\n" + said + gone).strip_edges(), [["Resume", "resume"], ["Save game", "save", moves.is_empty() or not over.is_empty()], ["Take back move", "undo", not can_undo()], ["Settings", "settings"], ["New game", "new"], ["Return to title", "title"]])
+	ui.open("pause", "Paused", (word + "\n" + said + gone).strip_edges(), [["Resume", "resume"], ["Save game", "save", moves.is_empty() or not over.is_empty()], ["Take back move", "undo", not can_undo()]] + ([["Say something", "net talk"]] if link.on else []) + [["Settings", "settings"], ["New game", "new"], ["Return to title", "title"]])
 func settings_menu(start := 0) -> void:
 	var items := []
 	for o in SETTINGS:
@@ -537,6 +550,7 @@ func settings_menu(start := 0) -> void:
 		items.append(["%s: %s" % [o[1], word], "set " + o[0]])
 	ui.open("settings", "Settings", "", items + [["Back", "back"]], true, false, start)
 func turn_setting(line: String, by: int) -> void:
+	if line.begins_with("net set "): link.turn(line.substr(8), by); return
 	if not line.begins_with("set "): return
 	var what := line.substr(4)
 	for o in SETTINGS:
@@ -546,6 +560,7 @@ func turn_setting(line: String, by: int) -> void:
 	settings_menu(ui.at)
 func back() -> void: # one menu up
 	var was := ui.page
+	if link.back(was): return
 	ui.close()
 	if was == "replace" or (was == "save" and leaving != ""):
 		if was == "replace": save_menu()
@@ -556,6 +571,7 @@ func back() -> void: # one menu up
 		if playing and was != "pause" and was != "promote": pause_menu(); lost_check()
 		else: report()
 func on_answer(a: String) -> void:
+	if a.begins_with("net "): link.answer(a.substr(4)); return
 	if a.begins_with("set "): turn_setting(a, 1); return
 	if a.begins_with("promo"):
 		ui.close()
@@ -610,26 +626,35 @@ func paint() -> void:
 	var h := cursor if cursor >= 0 else hover
 	if h >= 0 and h != chosen: mark(h, "hover")
 func who(side: String) -> String: return "Player 1" if side == "blue" else "Player 2"
-func winner() -> String: return who(over.winner) + " wins" if foe == "" else ("You win" if over.winner == you else "Computer wins")
+func winner() -> String:
+	if link.on: return "You win" if over.winner == you else "Other player wins"
+	return who(over.winner) + " wins" if foe == "" else ("You win" if over.winner == you else "Computer wins")
 func report() -> void:
 	if states.is_empty(): return
 	ui.marker.visible = playing and not (busy and not over.is_empty()) # the last scene must not be given away
 	if not playing: return
-	var side: String = now().turn
-	if over.is_empty(): ui.say.text = (who(side) + "'s move" if foe == "" else ("Your move" if yours() else "Computer thinking")) + (": check!" if Rules.in_check(now()) else "")
+	var st: Dictionary = states[-2] if busy and moving else now() # until the scene is over it is still the move of the one who made it
+	var side: String = st.turn
+	if over.is_empty(): ui.say.text = ("Other player's move" if link.on and side != you else who(side) + "'s move" if foe == "" and not link.on else ("Your move" if side == you else ("Computer's move" if busy and moving else "Computer thinking"))) + (": check!" if Rules.in_check(st) else "")
 	else: ui.say.text = "Checkmate! " + winner() if over.has("winner") else "Draw"
 	ui.hint.text = note; ui.hint.visible = note != ""; ui.say.visible = note == ""
 	ui.set_chip(over.get("winner", "") if not over.is_empty() else side)
 	ui.marker.reset_size()
 	if ui.page == "over" and (over.is_empty() or busy): ui.close()
-	if ui.page == "" and not over.is_empty() and not busy: ui.open("over", winner() + "!" if over.has("winner") else "Draw", over.over, [["New game", "again"], ["Return to title", "title"]], false, true)
+	if ui.page == "" and not over.is_empty() and not busy: ui.open("over", winner() + "!" if over.has("winner") else "Draw", over.over, [["Rematch" if link.on else "New game", "again"], ["Return to title", "title"]], false, true)
 
 # ---------------- who may do what ----------------
 # Everything a player presses arrives here: up, down, left, right, ok, back, start.
 func may(dev: int) -> bool: # only the player whose turn it is moves pieces
-	return playing and yours() and title.slots[0 if now().turn == "blue" else 1] == dev
+	return playing and yours() and (link.on or title.slots[0 if now().turn == "blue" else 1] == dev)
 func act(dev: int, what: String) -> void:
-	var known: bool = not playing or dev == Title.KEYS or dev in title.slots
+	by_pad = dev != Title.KEYS
+	var known: bool = not playing or dev == Title.KEYS or dev in title.slots or link.on
+	if what == "talk":
+		if link.on and (ui.page == "" or ui.page == "over"): link.talk_menu()
+		return
+	if ui.page == "entry" and link.entry_act(what): return
+	if what == "erase": return
 	if ui.page == "lost" and not known: # a fresh controller takes the empty chair
 		if what == "ok":
 			for i in 2:
@@ -661,7 +686,7 @@ func move_cursor(what: String) -> void: # as seen on screen, however the view is
 func show_cursor() -> void: # a controller player always sees the marker on their turn
 	cursor = -1
 	if not playing or busy or not over.is_empty() or not yours(): return
-	if title.slots[0 if now().turn == "blue" else 1] >= 0: cursor = last_spot.get(now().turn, Rules.king_at(now(), now().turn))
+	if by_pad if link.on else title.slots[0 if now().turn == "blue" else 1] >= 0: cursor = last_spot.get(now().turn, Rules.king_at(now(), now().turn))
 
 # ---------------- controllers ----------------
 func plugged(dev: int, on: bool) -> void:
@@ -671,7 +696,7 @@ func plugged(dev: int, on: bool) -> void:
 		if not playing: title.leave(dev); title.aims.erase(dev); title.draw_all()
 	lost_check()
 func lost_check() -> void: # a player's controller is gone: hold the game until it is back
-	if not playing: return
+	if not playing or link.on: return
 	for i in 2:
 		if title.slots[i] >= 0 and not title.slots[i] in title.pads:
 			ui.open("lost", "Player %d's controller is off" % (i + 1), "Turn it back on, or press A on another controller.", [["Return to title", "title"]], true, false, -1)
@@ -708,7 +733,7 @@ func hold(dt: float) -> void: # held directions repeat; right stick looks around
 		if s.going != "" and (playing or ui.page != ""):
 			s.wait -= dt
 			if s.wait <= 0: s.wait = 0.12; act(dev, s.going)
-		if playing and dev in title.slots and not battle.shot and not ui.asking():
+		if playing and (link.on or dev in title.slots) and not battle.shot and not ui.asking():
 			var look: Vector2 = s.right if s.right.length() > 0.2 else Vector2.ZERO
 			if look != Vector2.ZERO or absf(s.zoom) > 0.1:
 				orbit = Vector3(clampf(orbit.x * (1 + s.zoom * dt), 7, 22), clampf(orbit.y - look.y * dt * 1.2, 0.05, 1.35), orbit.z - look.x * dt * 2); place_camera()
@@ -774,6 +799,7 @@ func board_input(e: InputEvent) -> void:
 			if s != hover or cursor >= 0: hover = s; cursor = -1; paint()
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.pressed: return
+	if ui.page == "entry" and link.entry_key(e): return
 	var what: String = {KEY_UP: "up", KEY_DOWN: "down", KEY_LEFT: "left", KEY_RIGHT: "right"}.get(e.keycode, "")
 	if what == "" and e.echo: return
 	match e.keycode:
@@ -781,6 +807,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			set_option("full", not option_value("full"))
 			if ui.page == "settings": settings_menu(ui.at)
 			return
+		KEY_T: what = "talk"
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: what = "ok"
 		KEY_ESCAPE: what = "start" if playing and ui.page == "" else "back"
 	if what != "": act(Title.KEYS, what)
@@ -794,6 +821,7 @@ func _process(dt: float) -> void:
 		bank -= STEP; advance(STEP)
 	fit(); port.render_target_update_mode = SubViewport.UPDATE_ONCE
 func advance(dt: float) -> void:
+	link.step(dt)
 	if playing and ui.asking() and ui.page != "promote": return # paused
 	if not playing: orbit.z += dt * 0.09; place_camera()
 	reply(dt)

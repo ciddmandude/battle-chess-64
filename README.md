@@ -15,6 +15,7 @@ Chess where the pieces walk across the board and fight for their squares, in the
 
 - An animated fight for every capture, with three different attacks for each piece, and an ending for checkmate
 - Two players on one PC, or one against the computer on easy, medium or hard
+- Network games, at home or over the internet
 - Mouse and keyboard, or Xbox controllers
 - All the rules, including castling, en passant and promotion
 - Eight save slots, and moves can be taken back
@@ -31,9 +32,24 @@ Choose New game, then join as Player 1 (blue, moves first) or Player 2 (red). If
 | Put a piece back | Click an empty square | B |
 | Look around | Drag, and the wheel to zoom | Right stick, and triggers to zoom |
 | Menu | Esc, or click the bar at the top | Start |
+| Say something (network games) | T | Y |
 | Full screen | F11 | In Settings |
 
 Squares you can move to are marked green, and captures red. To castle, pick up the king and choose a blue mark.
+
+## Playing over a network
+
+Both players need the same version of the game. There is no server: the two PCs connect directly.
+
+1. The host chooses Network game, then Host a game, enters a port (or keeps 24640) and opens the game. The game shows the host's IP address and port.
+2. The other player chooses Network game, Join a game, Enter an IP address, and types that address and port.
+
+- **At home:** games on the same network also show up in a list, under a made-up name such as Brave Bishop, so nothing needs typing.
+- **Over the internet:** the host sets "Who can join" to internet. The game then asks the router (UPnP) to open the port, shows the address your friend needs, and closes the port afterwards. If the router doesn't do that, forward the UDP port to the host's PC in the router's settings. Some internet providers share one address between customers, and then nobody can connect from outside; let the other player host instead.
+- The first time you host, Windows asks whether the game may use the network. Choose Allow.
+- Anyone who has your address and port can join while you are waiting, so give them only to people you trust.
+
+If the connection breaks, the game waits and picks up where it was. Taking back a move and a rematch need the other player's OK.
 
 ## Working on the game
 

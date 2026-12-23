@@ -1,6 +1,6 @@
 class_name Title extends Control
 # Two screens: the main menu, then a box for each player to join. Devices: KEYS is mouse and keyboard, 0 and up are controllers.
-signal picked(what: String) # "new", "continue", "settings", "quit"; "start" once players have joined
+signal picked(what: String) # "new", "continue", "net", "settings", "quit"; "start" once players have joined
 signal sound(what: String)
 
 const NOBODY := -9
@@ -32,7 +32,7 @@ func _init() -> void:
 	logo.texture = load("res://assets/logo.png"); logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; logo.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(logo)
 	main.size_flags_horizontal = SIZE_SHRINK_CENTER; main.add_theme_constant_override("separation", 2); main.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(main)
-	for m in [["Continue", "continue"], ["New game", "new"], ["Settings", "settings"], ["Quit", "quit"]]: items.append(button(m[0], m[1], main, items.size()))
+	for m in [["Continue", "continue"], ["New game", "new"], ["Network game", "net"], ["Settings", "settings"], ["Quit", "quit"]]: items.append(button(m[0], m[1], main, items.size()))
 	gather_.add_theme_constant_override("separation", 3); gather_.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(gather_)
 	var line := HBoxContainer.new(); line.alignment = BoxContainer.ALIGNMENT_CENTER; line.add_theme_constant_override("separation", 0); line.mouse_filter = MOUSE_FILTER_IGNORE; gather_.add_child(line)
 	for i in 2:
@@ -47,7 +47,7 @@ func _init() -> void:
 	for m in [["Start game", "start"], ["Back", "menu"]]: starts.append(button(m[0], m[1], row, starts.size()))
 func button(text: String, value: String, into: Container, i: int) -> Button:
 	var b := Button.new(); b.text = text.to_upper(); b.focus_mode = FOCUS_NONE; b.set_meta("value", value); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	if into == main: b.custom_minimum_size.x = 100
+	if into == main: b.custom_minimum_size.x = 108
 	b.pressed.connect(func(): choose(value)); UI.pointing(b, func(): light(i)); into.add_child(b)
 	return b
 func open(resumable: bool) -> void: # the main menu

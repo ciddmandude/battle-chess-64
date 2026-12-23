@@ -39,11 +39,11 @@ func run() -> void:
 	g.battle.fx.sound_on = false; g.title.pads = []
 	for i in 3: await process_frame
 	check("nothing saved: Continue is off", g.title.items[0].disabled)
-	await item(2); check("title: Settings opens", g.ui.page == "settings")
+	await item(3); check("title: Settings opens", g.ui.page == "settings")
 	var was := g.fights
 	await line(0); check("title settings: a line changes", g.fights != was)
 	g.fights = was
-	await item(3); check("the buttons behind are out of reach", g.ui.page == "settings")
+	await item(4); check("the buttons behind are out of reach", g.ui.page == "settings")
 	await line(g.ui.lines.size() - 1); check("title settings: Back", g.ui.page == "")
 	await item(1); check("New game goes to joining", g.title.joining)
 	await start(1); check("joining: Back", not g.title.joining)

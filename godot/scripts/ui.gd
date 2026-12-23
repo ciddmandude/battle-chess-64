@@ -16,6 +16,7 @@ var marker := PanelContainer.new()
 var chip := Panel.new()
 var say := Label.new()
 var hint := Label.new()
+var toast := PanelContainer.new() # a few words that go away by themselves
 var veil := ColorRect.new() # dims the game behind a menu
 var panel := PanelContainer.new()
 var heading := Label.new()
@@ -79,6 +80,8 @@ func _init() -> void:
 	chip.custom_minimum_size = Vector2(8, 8); chip.size_flags_vertical = SIZE_SHRINK_CENTER; chip.mouse_filter = MOUSE_FILTER_IGNORE; h.add_child(chip)
 	h.add_child(say); h.add_child(hint); hint.uppercase = true; hint.add_theme_color_override("font_color", GOLD); say.uppercase = true
 
+	toast.add_theme_stylebox_override("panel", box(Color(NAVY, 0.94), 3, 1, Vector2(5, 3))); toast.mouse_filter = MOUSE_FILTER_IGNORE; toast.visible = false; add_child(toast)
+	toast.add_child(label("", 8, GOLD)); toast.grow_horizontal = GROW_DIRECTION_BOTH
 	veil.set_anchors_preset(PRESET_FULL_RECT); veil.visible = false; add_child(veil)
 	veil.add_child(panel); panel.grow_horizontal = GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); panel.add_child(v)
@@ -128,6 +131,9 @@ static func wrap_words(text: String) -> String: # lines of about the same length
 			room += 1
 		out += best
 	return "\n".join(out)
+func tell(text: String) -> void:
+	toast.get_child(0).text = text; toast.visible = text != ""; toast.reset_size()
+	toast.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, 20)
 func close() -> void: page = ""; veil.visible = false
 func asking() -> bool: return page != "" and page != "over"
 func light(i: int, second := false) -> void:

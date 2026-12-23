@@ -48,13 +48,15 @@ func run() -> void:
 	var t := g.title
 	for i in 5: await process_frame
 	check("starts on the title", t.visible and not g.playing and not t.joining and t.items[0].disabled and t.at == 1)
-	check("in the order asked for", t.items.map(func(b): return b.text) == ["CONTINUE", "NEW GAME", "SETTINGS", "QUIT"])
+	check("in the order asked for", t.items.map(func(b): return b.text) == ["CONTINUE", "NEW GAME", "NETWORK GAME", "SETTINGS", "QUIT"])
 	await snap("t0")
 	settle(); await tap(22, JOY_BUTTON_DPAD_DOWN); check("a controller moves down", t.at == 2)
+	await tap(22, JOY_BUTTON_A); check("Network game opens", g.ui.page == "net"); await tap(22, JOY_BUTTON_B); check("B closes it", g.ui.page == "" and not t.joining)
+	settle(); await tap(22, JOY_BUTTON_DPAD_DOWN)
 	await tap(22, JOY_BUTTON_A); check("and opens Settings", g.ui.page == "settings")
 	await tap(22, JOY_BUTTON_DPAD_RIGHT); check("changes a setting", not g.fights)
 	await tap(22, JOY_BUTTON_A); await tap(22, JOY_BUTTON_B); check("and backs out", g.fights and g.ui.page == "" and not t.joining)
-	settle(); await tap(22, JOY_BUTTON_DPAD_UP); await tap(22, JOY_BUTTON_A); check("New game opens the joining screen", t.joining and not g.playing and t.starts[0].disabled)
+	settle(); await tap(22, JOY_BUTTON_DPAD_UP); await tap(22, JOY_BUTTON_DPAD_UP); await tap(22, JOY_BUTTON_A); check("New game opens the joining screen", t.joining and not g.playing and t.starts[0].disabled)
 	settle(); await tap(22, JOY_BUTTON_B); check("B with nobody joined goes back", not t.joining)
 	settle(); await key(KEY_ENTER); check("Enter opens it too", t.joining)
 	settle(); await key(KEY_ENTER); check("cannot start with nobody", not g.playing)

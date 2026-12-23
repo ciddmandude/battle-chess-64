@@ -106,6 +106,30 @@ func tour() -> void:
 	t.slots = [20, -9]; t.aims = {-1: 1}; t.fresh = false; t.draw_all(); await look("join_keys")
 	t.slots = [-1, -9]; t.aims = {}; t.draw_all(); await look("join_one"); g.on_title("start"); await look("cpu"); g.ui.close()
 	t.pads = []; t.aims = {}; t.slots = [-1, -1]; g.new_game(); g.skip(); await look("play"); g.commit(g.find_move(8, 16)); await look("busy"); g.skip(); g.new_game(); g.skip()
+	# network pages, at their longest
+	var o := g.link
+	o.net.here = "127.0.0.1"; o.use_router = false
+	o.net.port = Net.PORT; o.net.key = 21 # Quick Knight
+	o.menu(); await look("net"); g.ui.close()
+	o.where = "internet"; o.side = "random"; o.host_menu(0, "Save 8 is damaged and cannot be opened."); await look("host"); o.host_menu(1, "Port 65535 cannot be used. Another program may have it; try a different one."); await look("host2"); g.ui.close()
+	o.shown = ""; o.wait_page(); await look("wait_shut"); g.ui.close()
+	o.router = Router.new(); o.router.state = "asking"; o.shown = ""; o.wait_page(); await look("wait_asking"); g.ui.close()
+	o.router.state = "open"; o.router.address = "203.113.209.108"; o.shown = ""; o.wait_page(); await look("wait_open"); g.ui.close()
+	o.where = "home"; o.router = null; o.shown = ""; o.wait_page(); await look("wait_home"); g.ui.close()
+	o.join_menu(); await look("join_none")
+	for i in 6: o.net.found[i * 9 + 1] = {"name": Net.name_for(i * 9 + 1), "address": "", "port": 0, "key": 0, "free": i != 1, "age": -99.0}
+	o.join_menu("Nobody answered. Check the IP address and port, and that the host is waiting."); await look("join_list"); g.ui.close(); o.net.found = {}
+	o.to_ip = "203.113.209.108"; o.enter("ip"); await look("entry_ip"); o.entry_page("Four numbers up to 255 with dots between"); await look("entry_bad"); o.enter("port"); await look("entry_port"); o.enter("host"); await look("entry_host"); o.paste("x"); await look("entry_paste"); g.ui.close()
+	g.ui.open("trying", "Connecting...", "", [["Cancel", "back"]]); await look("trying"); g.ui.close()
+	o.net.hosting = true; o.start([], "red"); o.net.hosting = false; o.on = false
+	o.router = Router.new(); o.router.state = "open"; o.router.address = "203.113.209.108"; o.net.hosting = true
+	o.dropped_page(); await look("dropped_host"); o.left = true; o.dropped_page(); await look("dropped_left"); g.ui.close(); o.left = false
+	o.router = null; o.net.hosting = false; o.on = false; o.dropped_page(); await look("dropped_guest"); o.ended = true; o.dropped_page(); await look("dropped_ended"); g.ui.close(); o.ended = false
+	o.asked = {"what": "undo", "n": 0}; o.asked_page(); await look("asked_undo"); o.asked = {"what": "again", "n": 0}; o.asked_page(); await look("asked_again"); g.ui.close(); o.asked = {}
+	g.ui.open("asking", "Asking...", "The other player has to agree.", [["Never mind", "back"]]); await look("asking"); g.ui.close()
+	o.talk_menu(); await look("talk"); g.ui.close()
+	for t_ in Online.SAYINGS: g.ui.tell("They say: " + t_); await look("say%d" % t_.length())
+	g.ui.tell(""); o.quiet(); g.new_game(); g.skip()
 	var many := []
 	for i in 398: many.append([0, 0, ""])
 	for n in range(1, 9): g.write_slot(n, many, "medium", "blue")
@@ -116,10 +140,11 @@ func tour() -> void:
 	var kept := [g.moves, g.texts]
 	g.moves = []; g.texts = []
 	for c in ["red", "blue"]:
-		for k in ["queen", "rook", "rook", "bishop", "bishop", "knight", "knight"]: g.moves.append({"captured": {"color": c, "type": k}})
-		for i in 8: g.moves.append({"captured": {"color": c, "type": "pawn"}})
+		for k in ["queen", "rook", "rook", "bishop", "bishop", "knight", "knight"]: g.moves.append({"piece": {"color": Rules.other(c)}, "captured": {"color": c, "type": k}})
+		for i in 8: g.moves.append({"piece": {"color": Rules.other(c)}, "captured": {"color": c, "type": "pawn"}})
 	for i in 200: g.texts.append("Qa1xb8+" if i % 2 else "bxa8=Q+")
 	g.pause_menu("Saved in slot 8"); await look("pause"); g.ui.close()
+	g.link.on = true; g.pause_menu("Saved in slot 8"); g.link.on = false; await look("pause_net"); g.ui.close()
 	g.moves = kept[0]; g.texts = kept[1]
 	g.foe = "medium"; g.settings_menu(); await look("settings"); g.ui.close(); g.foe = ""
 	g.record(g.find_move(12, 28))
