@@ -21,7 +21,6 @@ var gather_ := VBoxContainer.new()
 var lock := 0 # no button presses count until then, so the press that joins does not also start
 var boxes := []
 var middle := VBoxContainer.new()
-var waiting := UI.label("") # controllers still in the middle
 var items: Array[Button] = [] # main menu
 var starts: Array[Button] = [] # start and back on the joining screen
 var at := 0
@@ -46,8 +45,6 @@ func _init() -> void:
 	middle.custom_minimum_size.x = 36; middle.alignment = BoxContainer.ALIGNMENT_CENTER; middle.mouse_filter = MOUSE_FILTER_IGNORE
 	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 4); row.mouse_filter = MOUSE_FILTER_IGNORE; gather_.add_child(row)
 	for m in [["Start game", "start"], ["Back", "menu"]]: starts.append(button(m[0], m[1], row, starts.size()))
-	gather_.add_child(waiting)
-	gather_.add_child(UI.guide(["A", "to join ", "B", "to back out"]))
 func button(text: String, value: String, into: Container, i: int) -> Button:
 	var b := Button.new(); b.text = text.to_upper(); b.focus_mode = FOCUS_NONE; b.set_meta("value", value); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	if into == main: b.custom_minimum_size.x = 100
@@ -146,9 +143,6 @@ func draw_all() -> void:
 		if pointed.any(func(d): return d >= 0): v.add_child(UI.guide(["A", "to join"]))
 	clear(middle)
 	middle.add_child(UI.label("VS", 16, UI.GOLD))
-	var idle := pads.filter(func(d): return not d in slots and aims.get(d, -1) < 0).map(func(d): return str(pads.find(d) + 1))
-	waiting.text = "Controller: left or right" if idle.is_empty() else "Controller %s: left or right" % ", ".join(idle)
-	waiting.add_theme_color_override("font_color", UI.CREAM if idle.is_empty() else UI.GOLD)
 	draw_menu()
 func draw_menu() -> void:
 	items[0].disabled = not can_continue
