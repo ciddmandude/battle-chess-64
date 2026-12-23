@@ -33,14 +33,15 @@ static func box(color: Color, radius := 8, border := 0, pad := Vector2(13, 7), e
 	s.bg_color = color; s.set_corner_radius_all(radius); s.set_border_width_all(border); s.border_color = edge
 	s.content_margin_left = pad.x; s.content_margin_right = pad.x; s.content_margin_top = pad.y; s.content_margin_bottom = pad.y
 	return s
-static func label(text: String, size_ := 17, color := CREAM) -> Label:
+# The font is drawn on an 8 x 8 grid, so sizes are multiples of 8.
+static func label(text: String, size_ := 16, color := CREAM) -> Label:
 	var l := Label.new()
-	l.text = text; l.add_theme_font_size_override("font_size", size_); l.add_theme_color_override("font_color", color)
+	l.text = text; l.uppercase = true; l.add_theme_font_size_override("font_size", size_); l.add_theme_color_override("font_color", color)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = MOUSE_FILTER_IGNORE
 	return l
 static func badge(letter: String) -> PanelContainer: # a controller button
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", box(PAD[letter], 13, 0, Vector2(8, 1))); p.mouse_filter = MOUSE_FILTER_IGNORE; p.size_flags_vertical = SIZE_SHRINK_CENTER
+	p.add_theme_stylebox_override("panel", box(PAD[letter], 13, 0, Vector2(6, 5))); p.mouse_filter = MOUSE_FILTER_IGNORE; p.size_flags_vertical = SIZE_SHRINK_CENTER
 	p.add_child(label(letter, 16, Color.WHITE))
 	return p
 static func guide(parts: Array) -> HBoxContainer: # words with controller buttons between them
@@ -51,10 +52,9 @@ static func guide(parts: Array) -> HBoxContainer: # words with controller button
 static func paint_button(b: Button, lit: bool) -> void:
 	for s in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(s, box(GOLD if lit else CREAM, 8, 3, Vector2(18, 7), Color.WHITE if lit else CREAM))
 static func make_theme() -> Theme:
-	var font := SystemFont.new()
-	font.font_names = ["Trebuchet MS", "Segoe UI", "sans-serif"]; font.font_weight = 700
+	var font: FontFile = load("res://assets/fonts/PressStart2P-Regular.ttf")
 	var th := Theme.new()
-	th.default_font = font; th.default_font_size = 17
+	th.default_font = font; th.default_font_size = 16
 	th.set_stylebox("normal", "Button", box(CREAM)); th.set_stylebox("hover", "Button", box(GOLD)); th.set_stylebox("pressed", "Button", box(GOLD)); th.set_stylebox("disabled", "Button", box(Color(CREAM, 0.35), 8, 3, Vector2(18, 7), Color.TRANSPARENT))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_hover_pressed_color"]: th.set_color(c, "Button", NAVY)
 	th.set_color("font_color", "Label", CREAM)
@@ -71,35 +71,36 @@ func _init() -> void:
 	marker.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, 8); marker.grow_horizontal = GROW_DIRECTION_BOTH
 	marker.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	marker.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: menu.emit())
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 9); h.mouse_filter = MOUSE_FILTER_IGNORE; marker.add_child(h)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); h.mouse_filter = MOUSE_FILTER_IGNORE; marker.add_child(h)
 	chip.custom_minimum_size = Vector2(18, 18); chip.size_flags_vertical = SIZE_SHRINK_CENTER; chip.mouse_filter = MOUSE_FILTER_IGNORE; h.add_child(chip)
-	h.add_child(say); h.add_child(hint); hint.modulate.a = 0.75; hint.add_theme_font_size_override("font_size", 14)
+	h.add_child(say); h.add_child(hint); hint.modulate.a = 0.75; hint.uppercase = true; say.uppercase = true
 
-	skip.text = "Skip  (Space or X)"; skip.focus_mode = FOCUS_NONE; skip.pressed.connect(func(): skipped.emit()); add_child(skip)
+	skip.text = "SKIP (SPACE OR X)"; skip.focus_mode = FOCUS_NONE; skip.pressed.connect(func(): skipped.emit()); add_child(skip)
 	skip.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 14); skip.grow_horizontal = GROW_DIRECTION_BEGIN; skip.grow_vertical = GROW_DIRECTION_BEGIN
 
 	veil.set_anchors_preset(PRESET_FULL_RECT); veil.visible = false; add_child(veil)
 	veil.add_child(panel); panel.grow_horizontal = GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); panel.add_child(v)
-	heading.add_theme_font_size_override("font_size", 28)
+	heading.add_theme_font_size_override("font_size", 24); heading.uppercase = true
 	for l in [heading, words]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; words.custom_minimum_size.x = 380
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; words.custom_minimum_size.x = 720; words.add_theme_constant_override("line_spacing", 9)
 	rows.add_theme_constant_override("separation", 9); rows.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(rows)
 
+# Text is in capitals, except on the pause page: the list of moves needs its small letters.
 # items: [label, value, disabled, label and value of a second button]. low: at the bottom without dimming, so the board stays in view and in use.
 func open(name_: String, title: String, text: String, items: Array, upright := true, low := false, start := 0) -> void:
-	page = name_; heading.text = title; words.text = text; words.visible = text != ""; rows.vertical = upright
+	page = name_; heading.text = title; words.text = text; words.uppercase = name_ != "pause"; words.visible = text != ""; rows.vertical = upright
 	for b in rows.get_children(): rows.remove_child(b); b.queue_free()
 	lines = []; extras = []
 	for i in items.size():
 		var b := Button.new()
-		b.text = items[i][0]; b.focus_mode = FOCUS_NONE; b.disabled = items[i].size() > 2 and items[i][2]; b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		b.text = items[i][0].to_upper(); b.focus_mode = FOCUS_NONE; b.disabled = items[i].size() > 2 and items[i][2]; b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		b.set_meta("value", items[i][1])
 		b.pressed.connect(func(): chose.emit(items[i][1])); b.mouse_entered.connect(func(): light(i))
 		lines.append(b); extras.append(null)
 		if items[i].size() < 4: rows.add_child(b); continue
 		var x := Button.new()
-		x.text = items[i][3][0]; x.focus_mode = FOCUS_NONE; x.mouse_default_cursor_shape = CURSOR_POINTING_HAND; x.set_meta("value", items[i][3][1])
+		x.text = items[i][3][0].to_upper(); x.focus_mode = FOCUS_NONE; x.mouse_default_cursor_shape = CURSOR_POINTING_HAND; x.set_meta("value", items[i][3][1])
 		x.pressed.connect(func(): chose.emit(items[i][3][1])); x.mouse_entered.connect(func(): light(i, true))
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 9); h.add_child(b); h.add_child(x); b.size_flags_horizontal = SIZE_EXPAND_FILL
 		rows.add_child(h); extras[i] = x

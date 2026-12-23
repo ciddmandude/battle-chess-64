@@ -9,7 +9,7 @@ const OPTIONS := "user://options.cfg"
 const FOCUS := Vector3(0, -0.9, 0)
 const HOME_RADIUS := 17.4
 const HOME_PHI := 0.7
-const GLYPH := {"queen": "♛", "rook": "♜", "bishop": "♝", "knight": "♞", "pawn": "♟"}
+const LOST := ["queen", "rook", "bishop", "knight", "pawn"] # the order captured pieces are listed in
 const LOOK := {"last": [null, "ffd84a", 0.34], "chosen": [null, "ffd21f", 0.75], "check": [null, "ff2a1a", 0.62], "move": ["mark_move", "2fe06a", 0.95], "take": ["mark_take", "ff3020", 0.95], "castle": ["mark_move", "35d8ff", 0.95], "castle_rook": ["mark_take", "35d8ff", 0.95], "hover": ["mark_hover", "ffffff", 0.85]}
 
 const SETTINGS := [["fights", "Fights", [["on", true], ["off", false]]], ["flip", "Turn board to each player", [["on", true], ["off", false]]], ["sound", "Sound", [["on", true], ["off", false]]],
@@ -125,8 +125,8 @@ func describe(d: Dictionary) -> String:
 	var t := Time.get_datetime_dict_from_datetime_string(str(d.get("when", "")), false)
 	var month: String = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][clampi(int(t.get("month", 1)) - 1, 0, 11)]
 	var level := str(d.get("foe", ""))
-	return "Move %d, %s to play   -   %s   -   %d %s %02d:%02d" % [d.moves.size() / 2 + 1, "Red" if d.moves.size() % 2 else "Blue",
-		"two players" if level == "" else "%s against computer (%s)" % ["Red" if d.get("you", "") == "red" else "Blue", level], t.get("day", 1), month, t.get("hour", 0), t.get("minute", 0)]
+	return "Move %d, %s - %s - %d %s %02d:%02d" % [d.moves.size() / 2 + 1, "Red" if d.moves.size() % 2 else "Blue",
+		"two players" if level == "" else "%s v computer (%s)" % ["Red" if d.get("you", "") == "red" else "Blue", level], t.get("day", 1), month, t.get("hour", 0), t.get("minute", 0)]
 func replay(list: Array) -> bool:
 	begin()
 	for e in list:
@@ -151,7 +151,7 @@ func save_menu(word := "") -> void:
 	for n in range(1, SLOTS + 1):
 		var d := read_slot(n)
 		if start < 0 and d.is_empty(): start = n - 1
-		items.append(["%d.   %s" % [n, "Empty" if d.is_empty() else describe(d)], "save %d" % n])
+		items.append(["%d. %s" % [n, "Empty" if d.is_empty() else describe(d)], "save %d" % n])
 	ui.open("save", "Save game", word, items + [["Back", "back"]], true, false, maxi(start, 0))
 func save_to(n: int, sure := false) -> void:
 	if not sure and n != slot and not read_slot(n).is_empty():
@@ -165,7 +165,7 @@ func load_menu(word := "", start := 0) -> void:
 	var items := []
 	for n in range(1, SLOTS + 1):
 		var d := read_slot(n)
-		if not d.is_empty(): items.append(["%d.   %s" % [n, describe(d)], "load %d" % n, false, ["Delete", "ask %d" % n]])
+		if not d.is_empty(): items.append(["%d. %s" % [n, describe(d)], "load %d" % n, false, ["Delete", "ask %d" % n]])
 	title.can_continue = not items.is_empty(); title.draw_menu()
 	if items.is_empty(): ui.close(); title.open(false); return
 	ui.open("load", "Load game", word, items + [["Back", "back"]], true, false, mini(start, items.size() - 1))
@@ -492,12 +492,14 @@ func pause_menu(word := "") -> void:
 	var gone := ""
 	for c in ["red", "blue"]:
 		var list := ""
-		for k in GLYPH:
+		for k in LOST:
+			var many := 0
 			for m in moves:
-				if m.captured != null and m.captured.color == c and m.captured.type == k: list += GLYPH[k]
-		if list != "": gone += "\n%s lost  %s" % [c.capitalize(), list]
+				if m.captured != null and m.captured.color == c and m.captured.type == k: many += 1
+			if many > 0: list += ("" if list == "" else ", ") + (k if many == 1 else "%d %ss" % [many, k])
+		if list != "": gone += "\n%s lost: %s" % [c.capitalize(), list]
 	var said := ""
-	for i in range(maxi(0, texts.size() - texts.size() % 2 - 12), texts.size()): said += ("%d. " % (i / 2 + 1) if i % 2 == 0 else "") + texts[i] + "   "
+	for i in range(maxi(0, texts.size() - texts.size() % 2 - 12), texts.size()): said += (("" if said == "" else ("\n" if i % 4 == 0 else "   ")) + "%d. " % (i / 2 + 1) if i % 2 == 0 else " ") + texts[i]
 	ui.open("pause", "Paused", (word + "\n" + said + gone).strip_edges(), [["Resume", "resume"], ["Save game", "save", moves.is_empty() or not over.is_empty()], ["Take back move", "undo", not can_undo()], ["Settings", "settings"], ["New game", "new"], ["Return to title", "title"]])
 func settings_menu(start := 0) -> void:
 	var items := []
@@ -506,7 +508,7 @@ func settings_menu(start := 0) -> void:
 		var word := ""
 		for v in o[2]:
 			if v[1] == option_value(o[0]): word = v[0]
-		items.append(["%s:  %s" % [o[1], word], "set " + o[0]])
+		items.append(["%s: %s" % [o[1], word], "set " + o[0]])
 	ui.open("settings", "Settings", "", items + [["Back", "back"]], true, false, start)
 func turn_setting(line: String, by: int) -> void:
 	if not line.begins_with("set "): return

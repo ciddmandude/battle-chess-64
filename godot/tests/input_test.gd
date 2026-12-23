@@ -31,7 +31,7 @@ func key(k: Key) -> void:
 func move(a: String, b: String) -> void:
 	await click(at(a, 0.6)); await click(at(b)); await key(KEY_SPACE)
 func find_button(n: Node, text: String) -> Button:
-	if n is Button and n.text == text and n.is_visible_in_tree(): return n
+	if n is Button and n.text == text.to_upper() and n.is_visible_in_tree(): return n
 	for c in n.get_children():
 		var f := find_button(c, text)
 		if f: return f

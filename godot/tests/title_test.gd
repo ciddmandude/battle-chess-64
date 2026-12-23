@@ -47,7 +47,7 @@ func run() -> void:
 	var t := g.title
 	for i in 5: await process_frame
 	check("starts on the title", t.visible and not g.playing and not t.joining and t.items[0].disabled and t.at == 1)
-	check("in the order asked for", t.items.map(func(b): return b.text) == ["Continue", "New game", "Settings", "Quit"])
+	check("in the order asked for", t.items.map(func(b): return b.text) == ["CONTINUE", "NEW GAME", "SETTINGS", "QUIT"])
 	await snap("t0")
 	settle(); await tap(22, JOY_BUTTON_DPAD_DOWN); check("a controller moves down", t.at == 2)
 	await tap(22, JOY_BUTTON_A); check("and opens Settings", g.ui.page == "settings")
@@ -135,7 +135,7 @@ func run() -> void:
 	await goto(22, "a7"); await tap(22, JOY_BUTTON_A); await goto(22, "a8"); await tap(22, JOY_BUTTON_A); check("promotion asks", g.ui.page == "promote")
 	await snap("t9")
 	await tap(22, JOY_BUTTON_DPAD_RIGHT); await tap(22, JOY_BUTTON_A); check("promotes with the controller", g.texts == ["a8=R"])
-	await tap(22, JOY_BUTTON_X); g.to_title(); settle(); await tap(22, JOY_BUTTON_A); check("load list opens", g.ui.page == "load")
+	await tap(22, JOY_BUTTON_X); g.to_title(); settle(); await tap(22, JOY_BUTTON_A); check("load list opens", g.ui.page == "load"); await snap("t11")
 	await tap(22, JOY_BUTTON_DPAD_RIGHT); check("right goes to Delete", g.ui.aside)
 	await tap(22, JOY_BUTTON_A); check("Delete asks", g.ui.page == "delete")
 	await tap(22, JOY_BUTTON_A); check("Keep it goes back", g.ui.page == "load" and g.has_saves())
