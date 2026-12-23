@@ -6,7 +6,8 @@ func _initialize() -> void: run()
 func check(what: String, ok: bool) -> void:
 	if not ok: bad += 1
 	print("ok   " if ok else "FAIL ", what)
-func click(p: Vector2) -> void:
+func click(p: Vector2) -> void: # a place on the screen
+	p = g.frame.get_global_transform() * p
 	var m := InputEventMouseMotion.new()
 	m.position = p; m.global_position = p; root.push_input(m, true)
 	for down in [true, false]:
@@ -42,7 +43,7 @@ func run() -> void:
 	await line(g.ui.lines.size() - 1); check("title settings: Back", g.ui.page == "")
 	await item(1); check("New game goes to joining", g.title.joining)
 	await start(1); check("joining: Back", not g.title.joining)
-	await item(1); await click(g.title.boxes[0].get_global_rect().position + Vector2(40, 30)); check("joining: click a box", g.title.slots == [-1, -9])
+	await item(1); await click(g.title.boxes[0].get_global_rect().position + Vector2(12, 9)); check("joining: click a box", g.title.slots == [-1, -9])
 	await start(0); check("joining: Start game", g.playing); g.skip(); g.opponent("", "blue"); await process_frame
 	await menu(); check("turn marker opens the menu; nothing to save yet", g.ui.page == "pause" and g.ui.lines[1].disabled)
 	await line(3); check("pause: Settings", g.ui.page == "settings")

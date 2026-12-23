@@ -22,7 +22,9 @@ var title := Title.new()
 var playing := false # false on the title screen
 var sticks := {} # controller -> what it is holding down
 var last_spot := {} # side -> where its marker was last
-var port := SubViewport.new()
+var frame := SubViewportContainer.new() # enlarges the screen to the window and passes the mouse on
+var screen := SubViewport.new() # everything you see, drawn with as many lines as the Picture setting says
+var port := SubViewport.new() # the 3D part of it
 var battle := Battle.new()
 var trees: Array[Node3D] = []
 var lines := 240
@@ -64,9 +66,12 @@ var marks: Array[MeshInstance3D] = []
 var looks := {}
 
 func _ready() -> void:
-	add_child(ui)
+	add_child(frame); frame.add_child(screen); screen.add_child(ui)
+	frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; frame.material = ShaderMaterial.new(); frame.material.shader = load("res://shaders/screen.gdshader")
+	screen.size_2d_override_stretch = true; screen.snap_2d_transforms_to_pixel = true; screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	get_window().min_size = Vector2i(640, 480)
 	port.own_world_3d = true; port.msaa_3d = Viewport.MSAA_4X; port.render_target_update_mode = SubViewport.UPDATE_ONCE; port.audio_listener_enable_3d = false
-	add_child(port)
+	screen.add_child(port)
 	var st: Node3D = load("res://stage.tscn").instantiate()
 	port.add_child(st); port.add_child(battle)
 	battle.camera.make_current()
@@ -85,7 +90,7 @@ func _ready() -> void:
 	for d in Input.get_connected_joypads():
 		if Input.is_joy_known(d): title.plug(d)
 	Input.joy_connection_changed.connect(plugged)
-	load_options()
+	load_options(); fit()
 	if not persist: folder = "user://saves_test_%d" % OS.get_process_id()
 	else: bring_old_save()
 	get_tree().auto_accept_quit = false
@@ -124,9 +129,10 @@ func write_slot(n: int, list: Array, level: String, side: String) -> bool:
 func describe(d: Dictionary) -> String:
 	var t := Time.get_datetime_dict_from_datetime_string(str(d.get("when", "")), false)
 	var month: String = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][clampi(int(t.get("month", 1)) - 1, 0, 11)]
+	return "Move %d - %d %s %02d:%02d" % [d.moves.size() / 2 + 1, t.get("day", 1), month, t.get("hour", 0), t.get("minute", 0)]
+func players(d: Dictionary) -> String:
 	var level := str(d.get("foe", ""))
-	return "Move %d, %s - %s - %d %s %02d:%02d" % [d.moves.size() / 2 + 1, "Red" if d.moves.size() % 2 else "Blue",
-		"two players" if level == "" else "%s v computer (%s)" % ["Red" if d.get("you", "") == "red" else "Blue", level], t.get("day", 1), month, t.get("hour", 0), t.get("minute", 0)]
+	return "%s, %s next" % ["Two players" if level == "" else "%s v computer (%s)" % ["Red" if d.get("you", "") == "red" else "Blue", level], "Red" if d.moves.size() % 2 else "Blue"]
 func replay(list: Array) -> bool:
 	begin()
 	for e in list:
@@ -147,15 +153,16 @@ func unsaved() -> bool: return playing and not moves.is_empty() and over.is_empt
 # ---------------- save, load and leave menus ----------------
 func save_menu(word := "") -> void:
 	var items := []
+	var about := []
 	var start := slot - 1
 	for n in range(1, SLOTS + 1):
 		var d := read_slot(n)
 		if start < 0 and d.is_empty(): start = n - 1
-		items.append(["%d. %s" % [n, "Empty" if d.is_empty() else describe(d)], "save %d" % n])
-	ui.open("save", "Save game", word, items + [["Back", "back"]], true, false, maxi(start, 0))
+		items.append(["%d. %s" % [n, "Empty" if d.is_empty() else describe(d)], "save %d" % n]); about.append("" if d.is_empty() else players(d))
+	ui.open("save", "Save game", word, items + [["Back", "back"]], true, false, maxi(start, 0), about)
 func save_to(n: int, sure := false) -> void:
 	if not sure and n != slot and not read_slot(n).is_empty():
-		ui.open("replace", "Replace this save?", describe(read_slot(n)), [["Keep it", "back"], ["Replace", "replace %d" % n]], false)
+		ui.open("replace", "Replace this save?", describe(read_slot(n)) + "\n" + players(read_slot(n)), [["Keep it", "back"], ["Replace", "replace %d" % n]], false)
 		return
 	if not write_slot(n, move_list(), foe, you): save_menu("Could not save. Is the disk full?"); return
 	slot = n; saved = JSON.stringify(move_list()); battle.fx.sfx("twinkle"); ui.close()
@@ -163,12 +170,13 @@ func save_to(n: int, sure := false) -> void:
 	else: pause_menu("Saved in slot %d" % n)
 func load_menu(word := "", start := 0) -> void:
 	var items := []
+	var about := []
 	for n in range(1, SLOTS + 1):
 		var d := read_slot(n)
-		if not d.is_empty(): items.append(["%d. %s" % [n, describe(d)], "load %d" % n, false, ["Delete", "ask %d" % n]])
+		if not d.is_empty(): items.append(["%d. %s" % [n, describe(d)], "load %d" % n, false, ["Delete", "ask %d" % n]]); about.append(players(d))
 	title.can_continue = not items.is_empty(); title.draw_menu()
 	if items.is_empty(): ui.close(); title.open(false); return
-	ui.open("load", "Load game", word, items + [["Back", "back"]], true, false, mini(start, items.size() - 1))
+	ui.open("load", "Load game", word, items + [["Back", "back"]], true, false, mini(start, items.size() - 1), about)
 func load_from(n: int) -> void:
 	var d := read_slot(n)
 	if d.is_empty() or not replay(d.moves) or not over.is_empty():
@@ -431,10 +439,10 @@ func why_no_castle(s: int) -> String: # the king is picked up and s was clicked:
 	var home := 0 if st.turn == "blue" else 56
 	if not s in [home, home + 7] or st.board[s] == null or st.board[s].type != "rook" or st.board[s].color != st.turn: return ""
 	var right := "K" if s > home else "Q"
-	if not st.castle.contains(right if home == 0 else right.to_lower()): return "Can't castle: the king or that rook has moved"
+	if not st.castle.contains(right if home == 0 else right.to_lower()): return "Can't castle: king or rook has moved"
 	for q in ([home + 5, home + 6] if s > home else [home + 1, home + 2, home + 3]):
-		if st.board[q] != null: return "Can't castle: pieces are in between"
-	return "Can't castle out of check" if Rules.in_check(st) else "Can't castle: the king would cross or enter check"
+		if st.board[q] != null: return "Can't castle: pieces in between"
+	return "Can't castle out of check" if Rules.in_check(st) else "Can't castle through or into check"
 func choose(s: int) -> void:
 	if busy or s < 0 or not yours(): return
 	var list := options.filter(func(m): return reaches(m, s))
@@ -499,7 +507,7 @@ func pause_menu(word := "") -> void:
 			if many > 0: list += ("" if list == "" else ", ") + (k if many == 1 else "%d %ss" % [many, k])
 		if list != "": gone += "\n%s lost: %s" % [c.capitalize(), list]
 	var said := ""
-	for i in range(maxi(0, texts.size() - texts.size() % 2 - 12), texts.size()): said += (("" if said == "" else ("\n" if i % 4 == 0 else "   ")) + "%d. " % (i / 2 + 1) if i % 2 == 0 else " ") + texts[i]
+	for i in range(maxi(0, texts.size() - texts.size() % 2 - 6), texts.size()): said += (("" if said == "" else "\n") + "%d. " % (i / 2 + 1) if i % 2 == 0 else " ") + texts[i]
 	ui.open("pause", "Paused", (word + "\n" + said + gone).strip_edges(), [["Resume", "resume"], ["Save game", "save", moves.is_empty() or not over.is_empty()], ["Take back move", "undo", not can_undo()], ["Settings", "settings"], ["New game", "new"], ["Return to title", "title"]])
 func settings_menu(start := 0) -> void:
 	var items := []
@@ -552,7 +560,7 @@ func on_answer(a: String) -> void:
 		"save": save_to(n)
 		"replace": save_to(n, true)
 		"load": load_from(n)
-		"ask": ui.open("delete", "Delete this save?", describe(read_slot(n)), [["Keep it", "back"], ["Delete", "delete %d" % n]], false)
+		"ask": ui.open("delete", "Delete this save?", describe(read_slot(n)) + "\n" + players(read_slot(n)), [["Keep it", "back"], ["Delete", "delete %d" % n]], false)
 		"delete":
 			DirAccess.remove_absolute(slot_file(n)); battle.fx.sfx("poof")
 			load_menu()
@@ -591,7 +599,7 @@ func report() -> void:
 	var side: String = now().turn
 	if over.is_empty(): ui.say.text = (who(side) + "'s move" if foe == "" else ("Your move" if yours() else "Computer thinking")) + (": check!" if Rules.in_check(now()) else "")
 	else: ui.say.text = "Checkmate! " + winner() if over.has("winner") else "Draw"
-	ui.hint.text = note if note != "" else "Esc or Start: menu"; ui.hint.visible = note != "" or moves.size() < 2
+	ui.hint.text = note if note != "" else "Esc or Start: menu"; ui.hint.visible = note != "" or (moves.size() < 2 and over.is_empty() and not Rules.in_check(now())); ui.say.visible = note == ""
 	ui.set_chip(over.get("winner", "") if not over.is_empty() else side)
 	ui.marker.reset_size()
 	if ui.page == "over" and (over.is_empty() or busy): ui.close()
@@ -736,7 +744,7 @@ func board_input(e: InputEvent) -> void:
 			press = null
 	elif e is InputEventMouseMotion:
 		if press != null:
-			if not dragging and e.position.distance_to(press) > 7: dragging = true
+			if not dragging and e.position.distance_to(press) > ui.board.size.y / 110: dragging = true
 			if dragging and not battle.shot:
 				orbit.z -= e.relative.x * TAU / ui.board.size.y * 0.6; orbit.y = clampf(orbit.y - e.relative.y * TAU / ui.board.size.y * 0.6, 0.05, 1.35); place_camera()
 		elif not busy and may(Title.KEYS):
@@ -775,11 +783,15 @@ func advance(dt: float) -> void:
 	battle.step(dt, cast.values())
 	var c := battle.camera.position
 	for t in trees: t.visible = Vector2(t.position.x - c.x, t.position.z - c.z).length() > 3.2
-func fit() -> void: # few lines, stretched to the window; narrow windows widen the lens so the action still fits
-	var s := ui.board.size
-	if s.x < 1 or s.y < 1: return
-	var real := s.y * get_viewport().get_screen_transform().get_scale().y
-	var h := mini(lines if lines > 0 else 4096, int(real))
-	var size2 := Vector2i(maxi(2, roundi(h * s.x / s.y)), maxi(2, h))
-	if port.size != size2: port.size = size2
-	battle.camera.fov = rad_to_deg(2 * atan(tan(0.3665) * maxf(1, 1.33 / (s.x / s.y))))
+func fit() -> void: # menus are laid out for 240 lines and at least 320 across; more lines only make the same picture finer
+	if size.x < 1 or size.y < 1: return
+	var wide := size.x / size.y
+	var tall := 240 * maxf(1, 4 / 3.0 / wide)
+	var room := Vector2i(roundi(tall * wide), roundi(tall))
+	var fine := size.y / room.y
+	if lines > 0: fine = minf(fine, lines / 240.0)
+	var dots := Vector2i((Vector2(room) * fine).round()).clampi(2, 4096)
+	if lines == 0: dots = Vector2i(size).clampi(2, 4096)
+	if screen.size != dots or screen.size_2d_override != room: screen.size = dots; screen.size_2d_override = room; port.size = dots
+	frame.scale = size / Vector2(dots)
+	battle.camera.fov = rad_to_deg(2 * atan(tan(0.3665) * maxf(1, 1.33 / wide)))

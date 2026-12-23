@@ -8,7 +8,7 @@ func check(what: String, ok: bool) -> void:
 	if not ok: bad += 1
 	print("ok   " if ok else "FAIL ", what)
 func click(s: String, height: float) -> void:
-	var p := g.ui.board.global_position + g.battle.camera.unproject_position(Game.where(Rules.square(s)) + Vector3(0, height, 0)) / Vector2(g.port.size) * g.ui.board.size
+	var p := g.battle.camera.unproject_position(Game.where(Rules.square(s)) + Vector3(0, height, 0)) / Vector2(g.port.size) * g.size
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = p; e.global_position = p; root.push_input(e, true)
@@ -35,8 +35,8 @@ func run() -> void:
 		await deal(OPEN % c[0]); g.seat_now = g.now().turn; g.sit(); await process_frame
 		await click(c[1], 0.6); await click(c[3], 0.6); check("%s: king, then the rook on %s" % [c[4], c[3]], g.texts == [c[4]])
 		g.skip()
-	for c in [["the king or that rook has moved", "4k3/8/8/8/8/8/8/R3K2R w Q - 0 1"], ["pieces are in between", "4k3/8/8/8/8/8/8/4K1NR w K - 0 1"],
-		["out of check", "4k3/8/8/8/4r3/8/8/4K2R w K - 0 1"], ["the king would cross or enter check", "4kr2/8/8/8/8/8/8/4K2R w K - 0 1"]]:
+	for c in [["king or rook has moved", "4k3/8/8/8/8/8/8/R3K2R w Q - 0 1"], ["pieces in between", "4k3/8/8/8/8/8/8/4K1NR w K - 0 1"],
+		["out of check", "4k3/8/8/8/4r3/8/8/4K2R w K - 0 1"], ["through or into check", "4kr2/8/8/8/8/8/8/4K2R w K - 0 1"]]:
 		await deal(c[1]); await click("e1", 0.6); await click("h1", 0.6)
 		check("told why: " + c[0], g.moves.is_empty() and g.ui.hint.visible and g.ui.hint.text.contains(c[0]) and g.chosen == 7)
 	await deal(OPEN % "w"); g.title.slots = [20, -9]; g.title.pads = [20]; g.show_cursor() # and with a controller

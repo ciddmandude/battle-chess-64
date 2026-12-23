@@ -20,12 +20,13 @@ func key(k: Key) -> void:
 		var e := InputEventKey.new()
 		e.keycode = k; e.pressed = down; root.push_input(e, true)
 	await process_frame
-func click(p: Vector2) -> void:
+func click(p: Vector2) -> void: # a place on the screen
+	p = g.frame.get_global_transform() * p
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = p; e.global_position = p; root.push_input(e, true)
 	await process_frame
-func click_box(i: int) -> void: await click(g.title.boxes[i].get_global_rect().position + Vector2(40, 30))
+func click_box(i: int) -> void: await click(g.title.boxes[i].get_global_rect().position + Vector2(12, 9))
 func settle() -> void: g.title.lock = 0 # skip the short wait after joining
 func snap(name_: String) -> void:
 	for i in 3: await process_frame

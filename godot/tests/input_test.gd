@@ -8,7 +8,7 @@ func check(what: String, ok: bool) -> void:
 	print("ok   " if ok else "FAIL ", what)
 func at(s: String, height := 0.0) -> Vector2: # a square's place on screen
 	var p := g.battle.camera.unproject_position(Game.where(Rules.square(s)) + Vector3(0, height, 0))
-	return g.ui.board.global_position + p / Vector2(g.port.size) * g.ui.board.size
+	return p / Vector2(g.port.size) * g.size
 func click(p: Vector2, to := Vector2.INF) -> void:
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
@@ -39,7 +39,7 @@ func find_button(n: Node, text: String) -> Button:
 func press(text: String) -> void:
 	var b := find_button(g, text)
 	if b == null: check("button " + text, false); return
-	await click(b.get_global_rect().get_center())
+	await click(g.frame.get_global_transform() * b.get_global_rect().get_center())
 func run() -> void:
 	g = load("res://main.tscn").instantiate()
 	g.persist = false

@@ -22,6 +22,7 @@ var gather_ := VBoxContainer.new()
 var lock := 0 # no button presses count until then, so the press that joins does not also start
 var boxes := []
 var middle := VBoxContainer.new()
+var waiting := UI.label("") # controllers still in the middle
 var items: Array[Button] = [] # main menu
 var starts: Array[Button] = [] # start and back on the joining screen
 var at := 0
@@ -29,27 +30,28 @@ var at := 0
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); theme = UI.make_theme()
 	shade.set_anchors_preset(PRESET_FULL_RECT); add_child(shade)
-	var all := VBoxContainer.new(); all.set_anchors_preset(PRESET_FULL_RECT); all.alignment = BoxContainer.ALIGNMENT_CENTER; all.add_theme_constant_override("separation", 26); all.mouse_filter = MOUSE_FILTER_IGNORE; add_child(all)
+	var all := VBoxContainer.new(); all.set_anchors_preset(PRESET_FULL_RECT); all.alignment = BoxContainer.ALIGNMENT_CENTER; all.add_theme_constant_override("separation", 5); all.mouse_filter = MOUSE_FILTER_IGNORE; add_child(all)
 	logo.texture = load("res://assets/logo.png"); logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; logo.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(logo)
-	main.size_flags_horizontal = SIZE_SHRINK_CENTER; main.add_theme_constant_override("separation", 12); main.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(main)
+	main.size_flags_horizontal = SIZE_SHRINK_CENTER; main.add_theme_constant_override("separation", 2); main.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(main)
 	for m in [["Continue", "continue"], ["New game", "new"], ["Settings", "settings"], ["Quit", "quit"]]: items.append(button(m[0], m[1], main, items.size()))
-	gather_.add_theme_constant_override("separation", 22); gather_.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(gather_)
+	gather_.add_theme_constant_override("separation", 3); gather_.mouse_filter = MOUSE_FILTER_IGNORE; all.add_child(gather_)
 	var line := HBoxContainer.new(); line.alignment = BoxContainer.ALIGNMENT_CENTER; line.add_theme_constant_override("separation", 0); line.mouse_filter = MOUSE_FILTER_IGNORE; gather_.add_child(line)
 	for i in 2:
 		var b := PanelContainer.new()
-		b.custom_minimum_size = Vector2(480, 276); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		b.custom_minimum_size = Vector2(140, 118); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		b.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: click(i))
-		var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 10); v.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(v)
+		var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 3); v.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(v)
 		boxes.append(b); line.add_child(b)
 		if i == 0: line.add_child(middle)
-	middle.custom_minimum_size.x = 232; middle.alignment = BoxContainer.ALIGNMENT_CENTER; middle.add_theme_constant_override("separation", 8); middle.mouse_filter = MOUSE_FILTER_IGNORE
-	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 14); row.mouse_filter = MOUSE_FILTER_IGNORE; gather_.add_child(row)
+	middle.custom_minimum_size.x = 36; middle.alignment = BoxContainer.ALIGNMENT_CENTER; middle.mouse_filter = MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 4); row.mouse_filter = MOUSE_FILTER_IGNORE; gather_.add_child(row)
 	for m in [["Start game", "start"], ["Back", "menu"]]: starts.append(button(m[0], m[1], row, starts.size()))
-	gather_.add_child(UI.guide(["Controller: left or right,", "A", "to join,", "B", "to back out"]))
+	gather_.add_child(waiting)
+	gather_.add_child(UI.guide(["A", "to join ", "B", "to back out"]))
 func button(text: String, value: String, into: Container, i: int) -> Button:
-	var b := Button.new(); b.text = text.to_upper(); b.focus_mode = FOCUS_NONE; b.set_meta("value", value); b.add_theme_font_size_override("font_size", 24); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	if into == main: b.custom_minimum_size.x = 290
+	var b := Button.new(); b.text = text.to_upper(); b.focus_mode = FOCUS_NONE; b.set_meta("value", value); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	if into == main: b.custom_minimum_size.x = 100
 	b.pressed.connect(func(): choose(value)); b.mouse_entered.connect(func(): light(i)); into.add_child(b)
 	return b
 func open(resumable: bool) -> void: # the main menu
@@ -61,8 +63,8 @@ func gather(new_one: bool) -> void: # the joining screen
 func show_screen() -> void:
 	lock = Time.get_ticks_msec() + 600
 	main.visible = not joining; gather_.visible = joining
-	logo.custom_minimum_size.y = 250 if joining else 370
-	shade.color = Color(0.04, 0.07, 0.27, 0.42 if joining else 0.2)
+	logo.custom_minimum_size.y = 56 if joining else 116
+	shade.color = Color(0.04, 0.07, 0.27, 0.62 if joining else 0.2)
 func choose(value: String) -> void:
 	if value == "menu": sound.emit("step"); open(can_continue)
 	else: picked.emit(value)
@@ -122,11 +124,11 @@ func set_level(l: String) -> void:
 	if l != level: level = l; levelled.emit(l); sound.emit("step"); draw_all()
 
 # ---------------- drawing ----------------
-func name_of(dev: int) -> String: return "Mouse and keyboard" if dev == KEYS else "Controller %d" % (pads.find(dev) + 1)
+func name_of(dev: int) -> String: return "Mouse + keyboard" if dev == KEYS else "Controller %d" % (pads.find(dev) + 1)
 func token(dev: int) -> PanelContainer: # a controller that has not joined yet
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UI.box(UI.CREAM, 8, 0, Vector2(12, 4))); p.size_flags_horizontal = SIZE_SHRINK_CENTER; p.mouse_filter = MOUSE_FILTER_IGNORE
-	p.add_child(UI.label(name_of(dev), 16, UI.NAVY))
+	p.add_theme_stylebox_override("panel", UI.box(UI.CREAM, 2, 0, Vector2(4, 2))); p.size_flags_horizontal = SIZE_SHRINK_CENTER; p.mouse_filter = MOUSE_FILTER_IGNORE
+	p.add_child(UI.label(name_of(dev), 8, UI.NAVY))
 	return p
 func clear(c: Container) -> void:
 	for x in c.get_children(): c.remove_child(x); x.queue_free()
@@ -136,28 +138,29 @@ func draw_all() -> void:
 		var team: Color = UI.TEAM[SIDES[i]]
 		var pointed := aims.keys().filter(func(d): return aims[d] == i)
 		var edge := UI.GOLD if dev != NOBODY else (Color.WHITE if pointed.size() else Color(UI.CREAM, 0.45))
-		boxes[i].add_theme_stylebox_override("panel", UI.box(Color(team.darkened(0.25), 0.93) if dev != NOBODY else Color(team.darkened(0.62), 0.86), 16, 6 if dev != NOBODY or pointed.size() else 3, Vector2(20, 16), edge))
+		boxes[i].add_theme_stylebox_override("panel", UI.box(Color(team.darkened(0.25), 0.93) if dev != NOBODY else Color(team.darkened(0.62), 0.86), 4, 2 if dev != NOBODY or pointed.size() else 1, Vector2(6, 5), edge))
 		var v: Container = boxes[i].get_child(0)
 		clear(v)
-		v.add_child(UI.label("PLAYER %d" % (i + 1), 32)); v.add_child(UI.label("Blue, moves first" if i == 0 else "Red", 16))
+		v.add_child(UI.label("PLAYER %d" % (i + 1), 16)); v.add_child(UI.label("Blue, goes first" if i == 0 else "Red"))
 		if dev != NOBODY:
-			v.add_child(UI.label(name_of(dev), 24, UI.GOLD))
-			v.add_child(UI.label("Click or Esc to back out", 16) if dev == KEYS else UI.guide(["B", "to back out"]))
+			v.add_child(UI.label(name_of(dev), 8, UI.GOLD))
+			v.add_child(UI.label("Click or Esc\nto back out") if dev == KEYS else UI.guide(["B", "to back out"]))
 			continue
 		if joined() == 1:
-			v.add_child(UI.label("Computer, if nobody joins", 16, UI.GOLD))
-			var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 8); h.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(h)
+			v.add_child(UI.label("Computer plays\nif nobody joins", 8, UI.GOLD))
+			var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 2); h.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(h)
 			for l in LEVELS:
-				var b := Button.new(); b.text = l.to_upper(); b.focus_mode = FOCUS_NONE; UI.paint_button(b, l == level); b.pressed.connect(set_level.bind(l)); h.add_child(b)
-			v.add_child(UI.label("Up or down: level", 16))
+				var b := Button.new(); b.text = l.to_upper(); b.focus_mode = FOCUS_NONE; UI.paint_button(b, l == level, 2); b.pressed.connect(set_level.bind(l)); h.add_child(b)
+			v.add_child(UI.label("Up/down: level"))
 		if pointed.is_empty():
-			if joined() == 0 or not KEYS in slots: v.add_child(UI.label("Click to join", 24))
-		for d in pointed: v.add_child(token(d) if d != KEYS else UI.label("Press Enter to join", 16))
+			if joined() == 0 or not KEYS in slots: v.add_child(UI.label("Click to join"))
+		for d in pointed: v.add_child(token(d) if d != KEYS else UI.label("Enter to join"))
 		if pointed.any(func(d): return d >= 0): v.add_child(UI.guide(["A", "to join"]))
 	clear(middle)
-	middle.add_child(UI.label("VS", 40, UI.GOLD))
-	for d in pads:
-		if not d in slots and aims.get(d, -1) < 0: middle.add_child(token(d))
+	middle.add_child(UI.label("VS", 16, UI.GOLD))
+	var idle := pads.filter(func(d): return not d in slots and aims.get(d, -1) < 0).map(func(d): return str(pads.find(d) + 1))
+	waiting.text = "Controller: left or right" if idle.is_empty() else "Controller %s: left or right" % ", ".join(idle)
+	waiting.add_theme_color_override("font_color", UI.CREAM if idle.is_empty() else UI.GOLD)
 	draw_menu()
 func draw_menu() -> void:
 	items[0].disabled = not can_continue
