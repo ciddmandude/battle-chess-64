@@ -9,7 +9,7 @@ Chess where the pieces walk across the board and fight for their squares, in the
 | | |
 |---|---|
 | ![The queen faces a knight](docs/queen.jpg) | ![A knight strikes a pawn](docs/knight.jpg) |
-| ![Choosing a move on the board](docs/board.jpg) | |
+| ![Choosing a move on the board](docs/board.jpg) | ![The knight after winning](docs/victory.jpg) |
 
 ## What's in it
 
