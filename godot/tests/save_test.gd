@@ -25,11 +25,11 @@ func go() -> void:
 	check("nothing is saved by itself", g.read_slot(2).is_empty() and g.unsaved())
 	var want := g.texts.duplicate()
 	g.save_to(2); check("saving marks it saved", not g.unsaved())
-	g.set_option("level", "hard"); g.set_option("fights", false)
+	g.set_option("level", "hard"); g.set_option("fights", false); g.set_option("shape", "16:9"); g.set_option("crt", 1)
 	g.queue_free()
 	await process_frame
 	g = await open_game()
-	check("settings are remembered", g.title.level == "hard" and not g.fights)
+	check("settings are remembered", g.title.level == "hard" and not g.fights and g.shape == "16:9" and g.frame.crt == 1)
 	g.load_from(2); check("a closed game comes back", g.texts == want and g.now().turn == "red" and g.title.joining)
 	for n in [1, 2]: DirAccess.remove_absolute(g.slot_file(n))
 	DirAccess.remove_absolute(g.folder)

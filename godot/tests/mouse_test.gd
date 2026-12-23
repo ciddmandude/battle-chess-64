@@ -7,7 +7,7 @@ func check(what: String, ok: bool) -> void:
 	if not ok: bad += 1
 	print("ok   " if ok else "FAIL ", what)
 func click(p: Vector2) -> void: # a place on the screen
-	p = g.frame.get_global_transform() * p
+	p = g.frame.to_window(p)
 	var m := InputEventMouseMotion.new()
 	m.position = p; m.global_position = p; root.push_input(m, true)
 	for down in [true, false]:
@@ -16,7 +16,7 @@ func click(p: Vector2) -> void: # a place on the screen
 	for i in 2: await process_frame
 func rest(p: Vector2, by := Vector2.ZERO) -> void:
 	var m := InputEventMouseMotion.new()
-	m.position = g.frame.get_global_transform() * p; m.global_position = m.position; m.relative = by; root.push_input(m, true)
+	m.position = g.frame.to_window(p); m.global_position = m.position; m.relative = by; root.push_input(m, true)
 	for i in 2: await process_frame
 func line(i: int) -> void: await click(g.ui.lines[i].get_global_rect().get_center())
 func item(i: int) -> void: await click(g.title.items[i].get_global_rect().get_center())

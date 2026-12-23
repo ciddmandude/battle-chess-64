@@ -21,7 +21,7 @@ func key(k: Key) -> void:
 		e.keycode = k; e.pressed = down; root.push_input(e, true)
 	await process_frame
 func click(p: Vector2) -> void: # a place on the screen
-	p = g.frame.get_global_transform() * p
+	p = g.frame.to_window(p)
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = p; e.global_position = p; root.push_input(e, true)

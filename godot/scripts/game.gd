@@ -13,7 +13,7 @@ const LOST := ["queen", "rook", "bishop", "knight", "pawn"] # the order captured
 const LOOK := {"last": [null, "ffd84a", 0.34], "chosen": [null, "ffd21f", 0.75], "check": [null, "ff2a1a", 0.62], "move": ["mark_move", "2fe06a", 0.95], "take": ["mark_take", "ff3020", 0.95], "castle": ["mark_move", "35d8ff", 0.95], "castle_rook": ["mark_take", "35d8ff", 0.95], "hover": ["mark_hover", "ffffff", 0.85]}
 
 const SETTINGS := [["fights", "Fights", [["on", true], ["off", false]]], ["flip", "Turn board to each player", [["on", true], ["off", false]]], ["sound", "Sound", [["on", true], ["off", false]]],
-	["lines", "Picture", [["240 lines (N64)", 240], ["480 lines", 480], ["full", 0]]], ["full", "Full screen (F11)", [["on", true], ["off", false]]], ["level", "Computer", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]]]
+	["lines", "Picture", [["240 lines (N64)", 240], ["480 lines", 480], ["full", 0]]], ["shape", "Aspect ratio", [["fill", "fill"], ["4:3", "4:3"], ["16:9", "16:9"]]], ["crt", "CRT filter", [["off", 0], ["light", 1], ["full", 2]]], ["full", "Full screen (F11)", [["on", true], ["off", false]]], ["level", "Computer", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]]]
 const BUTTONS := {JOY_BUTTON_A: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "start"}
 const ARROWS := {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT}
 
@@ -22,12 +22,13 @@ var title := Title.new()
 var playing := false # false on the title screen
 var sticks := {} # controller -> what it is holding down
 var last_spot := {} # side -> where its marker was last
-var frame := SubViewportContainer.new() # enlarges the screen to the window and passes the mouse on
+var frame := Tv.new() # enlarges the screen to the window and passes the mouse on
 var screen := SubViewport.new() # everything you see, drawn with as many lines as the Picture setting says
 var port := SubViewport.new() # the 3D part of it
 var battle := Battle.new()
 var trees: Array[Node3D] = []
 var lines := 240
+var shape := "4:3" # of the picture; the rest of the window is black
 var fights := true
 var flip := true
 var bank := 0.0
@@ -66,8 +67,8 @@ var marks: Array[MeshInstance3D] = []
 var looks := {}
 
 func _ready() -> void:
+	var bars := ColorRect.new(); bars.color = Color.BLACK; bars.set_anchors_preset(PRESET_FULL_RECT); bars.mouse_filter = MOUSE_FILTER_IGNORE; add_child(bars)
 	add_child(frame); frame.add_child(screen); screen.add_child(ui)
-	frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; frame.material = ShaderMaterial.new(); frame.material.shader = load("res://shaders/screen.gdshader")
 	screen.size_2d_override_stretch = true; screen.snap_2d_transforms_to_pixel = true; screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	get_window().min_size = Vector2i(640, 480)
 	port.own_world_3d = true; port.msaa_3d = Viewport.MSAA_4X; port.render_target_update_mode = SubViewport.UPDATE_ONCE; port.audio_listener_enable_3d = false
@@ -90,6 +91,7 @@ func _ready() -> void:
 	for d in Input.get_connected_joypads():
 		if Input.is_joy_known(d): title.plug(d)
 	Input.joy_connection_changed.connect(plugged)
+	if persist and DisplayServer.screen_get_usable_rect(get_window().current_screen).size.y < 1000: get_window().size = Vector2i(960, 720); get_window().move_to_center()
 	load_options(); fit()
 	if not persist: folder = "user://saves_test_%d" % OS.get_process_id()
 	else: bring_old_save()
@@ -199,7 +201,7 @@ func go() -> void:
 func load_options() -> void:
 	var c := ConfigFile.new()
 	if persist: c.load(OPTIONS)
-	for k in [["fights", true], ["flip", true], ["sound", true], ["full", false], ["lines", 240]]: set_option(k[0], c.get_value("game", k[0], k[1]), false)
+	for k in [["fights", true], ["flip", true], ["sound", true], ["full", false], ["lines", 240], ["shape", "4:3"], ["crt", 2]]: set_option(k[0], c.get_value("game", k[0], k[1]), false)
 	var l: String = c.get_value("game", "level", "easy")
 	if l in Title.LEVELS: title.level = l
 func keep(what: String, value) -> void:
@@ -212,6 +214,8 @@ func option_value(what: String):
 		"flip": return flip
 		"sound": return battle.fx.sound_on
 		"lines": return lines
+		"shape": return shape
+		"crt": return frame.crt
 		"full": return get_window().mode == Window.MODE_FULLSCREEN
 		"level": return title.level
 func set_option(what: String, value, by_hand := true) -> void:
@@ -223,6 +227,8 @@ func set_option(what: String, value, by_hand := true) -> void:
 		"sound": battle.fx.sound_on = value
 		"lines":
 			lines = value; RenderingServer.global_shader_parameter_set("n64_dither", 0.0 if value == 0 else 1.0)
+		"shape": shape = value
+		"crt": frame.tune(value)
 		"full":
 			if by_hand or value: get_window().mode = Window.MODE_FULLSCREEN if value else Window.MODE_WINDOWED
 		"level":
@@ -786,13 +792,16 @@ func advance(dt: float) -> void:
 	for t in trees: t.visible = Vector2(t.position.x - c.x, t.position.z - c.z).length() > 3.2
 func fit() -> void: # menus are laid out for 240 lines and at least 320 across; more lines only make the same picture finer
 	if size.x < 1 or size.y < 1: return
-	var wide := size.x / size.y
+	var wide: float = {"4:3": 4 / 3.0, "16:9": 16 / 9.0}.get(shape, size.x / size.y)
+	var space := Vector2(minf(size.x, size.y * wide), minf(size.y, size.x / wide)).round()
 	var tall := 240 * maxf(1, 4 / 3.0 / wide)
 	var room := Vector2i(roundi(tall * wide), roundi(tall))
-	var fine := size.y / room.y
+	var fine := space.y / room.y
 	if lines > 0: fine = minf(fine, lines / 240.0)
 	var dots := Vector2i((Vector2(room) * fine).round()).clampi(2, 4096)
-	if lines == 0: dots = Vector2i(size).clampi(2, 4096)
+	if lines == 0: dots = Vector2i(space).clampi(2, 4096)
 	if screen.size != dots or screen.size_2d_override != room: screen.size = dots; screen.size_2d_override = room; port.size = dots
-	frame.scale = size / Vector2(dots)
-	battle.camera.fov = rad_to_deg(2 * atan(tan(0.3665) * maxf(1, 1.33 / wide)))
+	if frame.size != Vector2(dots): frame.size = dots
+	frame.scale = space / Vector2(dots); frame.position = ((size - space) / 2).floor()
+	frame.material.set_shader_parameter("rows", float(room.y))
+	battle.camera.fov = rad_to_deg(2 * atan(tan(0.3665) * maxf(1, 1.5 / wide)))

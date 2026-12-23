@@ -85,6 +85,7 @@ func run() -> void:
 	if a.size() > 2: check("window is %s" % root.size, root.size == Vector2i(int(a[1]), int(a[2])))
 	await learn()
 	g.battle.fx.sound_on = false; g.folder = "user://saves_text_%d" % OS.get_process_id()
+	g.set_option("shape", "fill")
 	for n in [240, 480, 0]:
 		g.set_option("lines", n); shape = "%dx%d_%d" % [root.size.x, root.size.y, n]
 		await tour()

@@ -8,7 +8,7 @@ func check(what: String, ok: bool) -> void:
 	if not ok: bad += 1
 	print("ok   " if ok else "FAIL ", what)
 func click(s: String, height: float) -> void:
-	var p := g.battle.camera.unproject_position(Game.where(Rules.square(s)) + Vector3(0, height, 0)) / Vector2(g.port.size) * g.size
+	var p := g.frame.to_window(g.battle.camera.unproject_position(Game.where(Rules.square(s)) + Vector3(0, height, 0)))
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = p; e.global_position = p; root.push_input(e, true)
