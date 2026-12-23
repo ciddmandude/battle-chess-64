@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "battle-chess", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--strictPort"], "port": 5178 } ] }

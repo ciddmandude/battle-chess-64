@@ -1,0 +1,360 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/solid.gdshader" id="1_ttn2t"]
+[ext_resource type="Texture2D" path="res://assets/textures/king_blue_face_open.png" id="2_gc5hg"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_00.res" id="3_owjvv"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_01.res" id="4_6wp1e"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_02.res" id="5_ml5g4"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_03.res" id="6_tue6g"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_04.res" id="7_qr3rm"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_05.res" id="8_cyb25"]
+[ext_resource type="Shader" path="res://shaders/double.gdshader" id="9_1y13s"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_06.res" id="10_jg8he"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_07.res" id="11_lorak"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_08.res" id="12_yfri4"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_09.res" id="13_ty4cf"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_10.res" id="14_ainll"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_11.res" id="15_vi12w"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_12.res" id="16_ytyh4"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_13.res" id="17_d4p2w"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_14.res" id="18_bnf54"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_15.res" id="19_8hlk4"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_16.res" id="20_phnnv"]
+[ext_resource type="Texture2D" path="res://assets/textures/king_blue_9.png" id="21_nykul"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_17.res" id="22_geou5"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_18.res" id="23_w0q54"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_19.res" id="24_xk80c"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_20.res" id="25_757sx"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_21.res" id="26_yyf13"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_22.res" id="27_iague"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_23.res" id="28_dr3au"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_24.res" id="29_lhakg"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_25.res" id="30_g3sgd"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_26.res" id="31_y4kkg"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/king_27.res" id="32_4hqij"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e8m2o"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/map = ExtResource("2_gc5hg")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v8mcl"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/color = Vector4(0.99607843, 0.75686276, 0.4745098, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jxxms"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_533e8"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/color = Vector4(0.101960786, 0.17254902, 0.6117647, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b3j4h"]
+render_priority = 0
+shader = ExtResource("9_1y13s")
+shader_parameter/color = Vector4(1, 0.7607843, 0.12156863, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dfvub"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/color = Vector4(0.10980392, 0.28627452, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1yg32"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4saca"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/color = Vector4(0.5411765, 0.22745098, 0.07058824, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ul2y8"]
+render_priority = 0
+shader = ExtResource("1_ttn2t")
+shader_parameter/map = ExtResource("21_nykul")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[node name="KingBlue" type="Node3D" unique_id=975009473]
+
+[node name="Tumble" type="Node3D" parent="." unique_id=2074703258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="Inner" type="Node3D" parent="Tumble" unique_id=578739493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)
+
+[node name="Body" type="Node3D" parent="Tumble/Inner" unique_id=1639717549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Head" type="Node3D" parent="Tumble/Inner/Body" unique_id=200847408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+
+[node name="Face" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=1292983699]
+material_override = SubResource("ShaderMaterial_e8m2o")
+cast_shadow = 0
+mesh = ExtResource("3_owjvv")
+
+[node name="Part2" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=48694205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0.32)
+material_override = SubResource("ShaderMaterial_v8mcl")
+cast_shadow = 0
+mesh = ExtResource("4_6wp1e")
+
+[node name="Part3" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=1998681017]
+material_override = SubResource("ShaderMaterial_jxxms")
+cast_shadow = 0
+mesh = ExtResource("5_ml5g4")
+
+[node name="Part4" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=1267422588]
+transform = Transform3D(0.89741683, -0.27761135, -0.3428921, 0.29552868, 0.9553339, 2.5965273e-06, 0.32757574, -0.10133678, 0.9393748, -0.09, 0.145, 0.31)
+material_override = SubResource("ShaderMaterial_jxxms")
+cast_shadow = 0
+mesh = ExtResource("6_tue6g")
+
+[node name="Part5" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=1376168652]
+transform = Transform3D(0.89741683, 0.27761135, 0.3428921, -0.29552868, 0.9553339, 2.5965273e-06, -0.32757574, -0.10133678, 0.9393748, 0.09, 0.145, 0.31)
+material_override = SubResource("ShaderMaterial_jxxms")
+cast_shadow = 0
+mesh = ExtResource("7_qr3rm")
+
+[node name="Part6" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=1491331465]
+material_override = SubResource("ShaderMaterial_533e8")
+cast_shadow = 0
+mesh = ExtResource("8_cyb25")
+
+[node name="Part7" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=1980158546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("10_jg8he")
+
+[node name="Part8" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=472373852]
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("11_lorak")
+
+[node name="Part9" type="MeshInstance3D" parent="Tumble/Inner/Body/Head" unique_id=233035902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("12_yfri4")
+
+[node name="Part10" type="MeshInstance3D" parent="Tumble/Inner/Body" unique_id=1051267528]
+material_override = SubResource("ShaderMaterial_dfvub")
+cast_shadow = 0
+mesh = ExtResource("13_ty4cf")
+
+[node name="Part11" type="MeshInstance3D" parent="Tumble/Inner/Body" unique_id=1445828779]
+material_override = SubResource("ShaderMaterial_1yg32")
+cast_shadow = 0
+mesh = ExtResource("14_ainll")
+
+[node name="Part12" type="MeshInstance3D" parent="Tumble/Inner/Body" unique_id=875885254]
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("15_vi12w")
+
+[node name="Part13" type="MeshInstance3D" parent="Tumble/Inner/Body" unique_id=225091814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.315, 0.485)
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("16_ytyh4")
+
+[node name="Part14" type="MeshInstance3D" parent="Tumble/Inner/Body" unique_id=1292904598]
+material_override = SubResource("ShaderMaterial_1yg32")
+cast_shadow = 0
+mesh = ExtResource("17_d4p2w")
+
+[node name="Part15" type="MeshInstance3D" parent="Tumble/Inner/Body" unique_id=119894347]
+material_override = SubResource("ShaderMaterial_533e8")
+cast_shadow = 0
+mesh = ExtResource("18_bnf54")
+
+[node name="ArmR" type="Node3D" parent="Tumble/Inner/Body" unique_id=795691083]
+transform = Transform3D(-0.64168346, 0.76188767, 0.08814478, 0.75064504, 0.600279, 0.27603826, 0.15739869, 0.24329463, -0.95709634, -0.3, 0.66, 0)
+
+[node name="ForeR" type="Node3D" parent="Tumble/Inner/Body/ArmR" unique_id=1094810531]
+transform = Transform3D(1, 0, 0, 0, 0.14952731, -0.9887576, 0, 0.9887576, 0.14952731, 0, -0.27, 0)
+
+[node name="HandR" type="Node3D" parent="Tumble/Inner/Body/ArmR/ForeR" unique_id=1257778412]
+transform = Transform3D(-0.41427422, 0.89732265, 0.1522792, 0.0035348833, 0.16889691, -0.98562735, -0.9101452, -0.40778166, -0.073141575, 0, -0.27, 0)
+
+[node name="Part16" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR" unique_id=1316174715]
+material_override = SubResource("ShaderMaterial_1yg32")
+cast_shadow = 0
+mesh = ExtResource("19_8hlk4")
+
+[node name="Weapon" type="Node3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR" unique_id=1281924943]
+
+[node name="TipA" type="Node3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/Weapon" unique_id=947761032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+
+[node name="TipB" type="Node3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/Weapon" unique_id=2004190425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+
+[node name="Part17" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/Weapon" unique_id=1978943032]
+material_override = SubResource("ShaderMaterial_4saca")
+cast_shadow = 0
+mesh = ExtResource("20_phnnv")
+
+[node name="Part18" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/Weapon" unique_id=794014447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+material_override = SubResource("ShaderMaterial_ul2y8")
+cast_shadow = 0
+mesh = ExtResource("22_geou5")
+
+[node name="Part19" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/Weapon" unique_id=212017237]
+material_override = SubResource("ShaderMaterial_dfvub")
+cast_shadow = 0
+mesh = ExtResource("23_w0q54")
+
+[node name="WhiteFlag" type="Node3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR" unique_id=466445889]
+visible = false
+
+[node name="Part20" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/WhiteFlag" unique_id=837651899]
+material_override = SubResource("ShaderMaterial_4saca")
+cast_shadow = 0
+mesh = ExtResource("24_xk80c")
+
+[node name="Part21" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR/HandR/WhiteFlag" unique_id=768963669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.54, 0)
+material_override = SubResource("ShaderMaterial_1yg32")
+cast_shadow = 0
+mesh = ExtResource("25_757sx")
+
+[node name="Part22" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR" unique_id=815220378]
+material_override = SubResource("ShaderMaterial_dfvub")
+cast_shadow = 0
+mesh = ExtResource("26_yyf13")
+
+[node name="Part23" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR/ForeR" unique_id=665930303]
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("27_iague")
+
+[node name="Part24" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmR" unique_id=68701347]
+material_override = SubResource("ShaderMaterial_dfvub")
+cast_shadow = 0
+mesh = ExtResource("28_dr3au")
+
+[node name="ArmL" type="Node3D" parent="Tumble/Inner/Body" unique_id=1519353291]
+transform = Transform3D(-0.6615037, -0.7490347, 0.03687577, -0.69630367, 0.6317098, 0.34074035, -0.27852112, 0.19972429, -0.93943393, 0.3, 0.66, 0)
+
+[node name="ForeL" type="Node3D" parent="Tumble/Inner/Body/ArmL" unique_id=2139330004]
+transform = Transform3D(1, 0, 0, 0, 0.23456365, -0.97210073, 0, 0.97210073, 0.23456365, 0, -0.27, 0)
+
+[node name="HandL" type="Node3D" parent="Tumble/Inner/Body/ArmL/ForeL" unique_id=1660787613]
+transform = Transform3D(-0.6615007, -0.6963053, -0.27852482, -0.13984287, 0.47940767, -0.8663789, 0.7367911, -0.5341604, -0.4145019, 0, -0.27, 0)
+
+[node name="Part25" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmL/ForeL/HandL" unique_id=492247595]
+material_override = SubResource("ShaderMaterial_1yg32")
+cast_shadow = 0
+mesh = ExtResource("19_8hlk4")
+
+[node name="Part26" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmL/ForeL" unique_id=858041584]
+material_override = SubResource("ShaderMaterial_dfvub")
+cast_shadow = 0
+mesh = ExtResource("29_lhakg")
+
+[node name="Part27" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmL/ForeL" unique_id=859110248]
+material_override = SubResource("ShaderMaterial_b3j4h")
+cast_shadow = 0
+mesh = ExtResource("30_g3sgd")
+
+[node name="Part28" type="MeshInstance3D" parent="Tumble/Inner/Body/ArmL" unique_id=1045651738]
+material_override = SubResource("ShaderMaterial_dfvub")
+cast_shadow = 0
+mesh = ExtResource("31_y4kkg")
+
+[node name="FootL" type="Node3D" parent="Tumble/Inner" unique_id=1407381773]
+transform = Transform3D(0.9702956, 0, 0.24192227, 0, 1, 0, -0.24192227, 0, 0.9702956, 0.19, 0, 0.08)
+
+[node name="Part29" type="MeshInstance3D" parent="Tumble/Inner/FootL" unique_id=1650131906]
+material_override = SubResource("ShaderMaterial_4saca")
+cast_shadow = 0
+mesh = ExtResource("32_4hqij")
+
+[node name="FootR" type="Node3D" parent="Tumble/Inner" unique_id=54657730]
+transform = Transform3D(0.9702956, 0, -0.24192227, 0, 1, 0, 0.24192227, 0, 0.9702956, -0.19, 0, 0.08)
+
+[node name="Part30" type="MeshInstance3D" parent="Tumble/Inner/FootR" unique_id=378212584]
+material_override = SubResource("ShaderMaterial_4saca")
+cast_shadow = 0
+mesh = ExtResource("32_4hqij")

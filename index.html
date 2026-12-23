@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Chess</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2f7be8; font: 600 15px/1.25 "Trebuchet MS", system-ui, sans-serif; color: #fff6dc; }
+  body { display: flex; flex-direction: column; }
+  main { position: relative; flex: 1 1 0; min-height: 0; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #view:focus-visible { box-shadow: inset 0 0 0 3px #ffc21f; }
+  footer { flex: none; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; background: #14257e; border-top: 4px solid #ffc21f; }
+  footer > div { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  #status { display: flex; align-items: center; gap: 9px; font-size: 19px; min-width: 190px; }
+  #chip { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff6dc; background: #1c49ff; } #chip.red { background: #f01c24; } #chip.none { background: #8f93a8; }
+  #log { flex: 1 1 180px; min-width: 0; overflow-x: auto; white-space: nowrap; font-weight: 400; padding: 4px 0; scrollbar-width: thin; scrollbar-color: #ffc21f transparent; }
+  #log b { color: #ffe08a; margin-left: 9px; }
+  button, select { font: inherit; color: #14257e; background: #fff6dc; border: 0; border-radius: 8px; padding: 7px 13px; min-height: 36px; cursor: pointer; }
+  button:hover { background: #ffe08a; } button:disabled { opacity: .45; cursor: default; background: #fff6dc; }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .go { background: #e3202b; color: #fff; } .go:hover { background: #ff4a3d; }
+  label { display: flex; gap: 6px; align-items: center; white-space: nowrap; } input { width: 18px; height: 18px; accent-color: #ffc21f; } a { color: #ffe08a; }
+  #skip { position: absolute; right: 14px; bottom: 14px; } #skip[hidden], #end[hidden] { display: none; }
+  .taken { position: absolute; top: 10px; font-size: 23px; line-height: 1; max-width: 45%; text-shadow: 0 0 2px #0a1244, 0 1px 2px #0a1244; pointer-events: none; }
+  #lostRed { left: 12px; color: #ff6a5e; } #lostBlue { right: 12px; color: #7f9bff; text-align: right; }
+  #end { position: absolute; top: 9%; left: 50%; transform: translateX(-50%); padding: 14px 24px 18px; text-align: center; background: #14257e; border: 4px solid #ffc21f; border-radius: 14px; }
+  #end h1 { margin: 0 0 3px; font-size: 27px; } #end p { margin: 0 0 12px; font-weight: 400; }
+  dialog { color: #fff6dc; background: #14257e; border: 4px solid #ffc21f; border-radius: 14px; padding: 18px 22px; text-align: center; } dialog::backdrop { background: rgba(10, 18, 68, .45); }
+  dialog p { margin: 0 0 14px; font-size: 18px; } dialog div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  @media (max-width: 640px) { footer { font-size: 13px; padding: 7px 9px; gap: 5px 10px; justify-content: center; } #status { font-size: 16px; min-width: 0; } #log { flex-basis: 100%; order: 3; } button, select { padding: 5px 10px; min-height: 32px; } .taken { font-size: 17px; } }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="view" tabindex="0" aria-label="Chess board. Arrow keys move the marker, Enter picks up and places a piece, Escape cancels, Space skips an animation."></canvas>
+  <div id="lostRed" class="taken"></div><div id="lostBlue" class="taken"></div>
+  <button id="skip" hidden>Skip</button>
+  <section id="end" hidden><h1></h1><p></p><button class="go" id="again">New game</button></section>
+</main>
+<footer>
+  <div id="status" role="status"><span id="chip"></span><span id="say"></span></div>
+  <div id="log" aria-label="Moves"></div>
+  <div><button id="new">New game</button><button id="undo">Undo</button></div>
+  <div>
+    <label><input id="fights" type="checkbox" checked> Fights</label>
+    <label><input id="flip" type="checkbox" checked> Turn board</label>
+    <label><input id="snd" type="checkbox" checked> Sound</label>
+    <label>Picture <select id="res"><option value="240">240 lines (N64)</option><option value="480">480 lines</option><option value="0">Full</option></select></label>
+    <a href="/viewer.html">Fight viewer</a>
+  </div>
+</footer>
+<dialog id="promo"><p>Promote the pawn to</p><div></div></dialog>
+<dialog id="sure"><p>Start a new game? This one will be lost.</p><div><button class="go" value="yes">New game</button><button value="no">Keep playing</button></div></dialog>
+<script type="module" src="/src/game.js"></script>
+</body>
+</html>

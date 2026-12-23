@@ -1,0 +1,598 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/solid.gdshader" id="1_m0i1t"]
+[ext_resource type="Texture2D" path="res://assets/textures/stage_1.png" id="2_bdkvp"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_00.res" id="3_tevui"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_01.res" id="4_q1fqd"]
+[ext_resource type="Shader" path="res://shaders/solid_repeat.gdshader" id="5_2ca7c"]
+[ext_resource type="Texture2D" path="res://assets/textures/stage_3.png" id="6_3uafb"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_02.res" id="7_usvpt"]
+[ext_resource type="Texture2D" path="res://assets/textures/stage_4.png" id="8_xu6hf"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_03.res" id="9_nwiv4"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_04.res" id="10_3alpg"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_05.res" id="11_8go55"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_06.res" id="12_xsfcc"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_07.res" id="13_kht6t"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_08.res" id="14_282u1"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_09.res" id="15_ole1w"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_10.res" id="16_rkq2h"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_11.res" id="17_a2gv8"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_12.res" id="18_jrlkk"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_13.res" id="19_d2l4i"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="20_i6ywm"]
+[ext_resource type="Texture2D" path="res://assets/textures/stage_10.png" id="21_5rai2"]
+[ext_resource type="ArrayMesh" path="res://pieces/meshes/stage_14.res" id="22_ysy03"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hfd5n"]
+render_priority = 0
+shader = ExtResource("1_m0i1t")
+shader_parameter/map = ExtResource("2_bdkvp")
+shader_parameter/color = Vector4(0.43529412, 0.5254902, 0.65882355, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_534wv"]
+render_priority = 0
+shader = ExtResource("1_m0i1t")
+shader_parameter/map = ExtResource("2_bdkvp")
+shader_parameter/color = Vector4(0.9411765, 0.8862745, 0.7529412, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fqutd"]
+render_priority = 0
+shader = ExtResource("5_2ca7c")
+shader_parameter/map = ExtResource("6_3uafb")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0057m"]
+render_priority = 0
+shader = ExtResource("5_2ca7c")
+shader_parameter/map = ExtResource("8_xu6hf")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7kidt"]
+render_priority = 0
+shader = ExtResource("1_m0i1t")
+shader_parameter/color = Vector4(0.47843137, 0.2901961, 0.14117648, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5rfup"]
+render_priority = 0
+shader = ExtResource("1_m0i1t")
+shader_parameter/color = Vector4(0.18431373, 0.5411765, 0.22745098, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yhf3y"]
+render_priority = 0
+shader = ExtResource("1_m0i1t")
+shader_parameter/color = Vector4(0.34117648, 0.65882355, 0.2901961, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x2ydc"]
+render_priority = 0
+shader = ExtResource("5_2ca7c")
+shader_parameter/map = ExtResource("6_3uafb")
+shader_parameter/color = Vector4(0.9098039, 0.8784314, 0.9411765, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nieya"]
+render_priority = 0
+shader = ExtResource("1_m0i1t")
+shader_parameter/color = Vector4(0.78431374, 0.2509804, 0.18431373, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 0.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = null
+shader_parameter/fog_color = null
+shader_parameter/fog_range = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qo0kk"]
+render_priority = -10
+shader = ExtResource("20_i6ywm")
+shader_parameter/map = ExtResource("21_5rai2")
+shader_parameter/color = Vector4(1, 1, 1, 1)
+shader_parameter/ambient = null
+shader_parameter/unlit = 1.0
+shader_parameter/flash = null
+shader_parameter/cut = 0.0
+shader_parameter/pull = null
+shader_parameter/textured = true
+shader_parameter/fog_color = null
+shader_parameter/fog_range = Vector2(900, 999)
+
+[node name="Stage" type="Node3D" unique_id=925006704]
+
+[node name="Part2" type="MeshInstance3D" parent="." unique_id=186845473]
+material_override = SubResource("ShaderMaterial_hfd5n")
+cast_shadow = 0
+mesh = ExtResource("3_tevui")
+
+[node name="Part3" type="MeshInstance3D" parent="." unique_id=665461360]
+material_override = SubResource("ShaderMaterial_534wv")
+cast_shadow = 0
+mesh = ExtResource("4_q1fqd")
+
+[node name="Part4" type="MeshInstance3D" parent="." unique_id=1711564532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 0)
+material_override = SubResource("ShaderMaterial_fqutd")
+cast_shadow = 0
+mesh = ExtResource("7_usvpt")
+
+[node name="Part5" type="MeshInstance3D" parent="." unique_id=166641430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.32, 0)
+material_override = SubResource("ShaderMaterial_0057m")
+cast_shadow = 0
+mesh = ExtResource("9_nwiv4")
+
+[node name="Tree0" type="MeshInstance3D" parent="." unique_id=2137049609]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 13, -1.32, 0)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree1" type="MeshInstance3D" parent="." unique_id=503264924]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 13, -0.78, 0)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree2" type="MeshInstance3D" parent="." unique_id=148707557]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -14.74787, -1.32, 13.50926)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree3" type="MeshInstance3D" parent="." unique_id=1321697296]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -14.74787, -0.66, 13.50926)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree4" type="MeshInstance3D" parent="." unique_id=113086632]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 1.39998, -1.32, -15.93863)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree5" type="MeshInstance3D" parent="." unique_id=253528191]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 1.39998, -0.54, -15.93863)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree6" type="MeshInstance3D" parent="." unique_id=36970182]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 13.99208, -1.32, 18.25436)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree7" type="MeshInstance3D" parent="." unique_id=1521589102]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 13.99208, -0.42, 18.25436)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree8" type="MeshInstance3D" parent="." unique_id=738610890]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -18.70907, -1.32, -3.31221)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree9" type="MeshInstance3D" parent="." unique_id=375235432]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -18.70907, -0.78, -3.31221)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree10" type="MeshInstance3D" parent="." unique_id=710098866]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 12.65781, -1.32, -8.04859)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree11" type="MeshInstance3D" parent="." unique_id=1712863143]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 12.65781, -0.66, -8.04859)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree12" type="MeshInstance3D" parent="." unique_id=1562203012]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -5.71598, -1.32, 21.24447)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree13" type="MeshInstance3D" parent="." unique_id=1887564162]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -5.71598, -0.54, 21.24447)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree14" type="MeshInstance3D" parent="." unique_id=822450527]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -8.29221, -1.32, -15.97621)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree15" type="MeshInstance3D" parent="." unique_id=1723801276]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -8.29221, -0.42, -15.97621)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree16" type="MeshInstance3D" parent="." unique_id=577138852]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 13.14908, -1.32, 4.80641)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree17" type="MeshInstance3D" parent="." unique_id=1057660900]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 13.14908, -0.78, 4.80641)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree18" type="MeshInstance3D" parent="." unique_id=1559198507]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -19.41391, -1.32, 8.00626)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree19" type="MeshInstance3D" parent="." unique_id=157397320]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -19.41391, -0.66, 8.00626)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree20" type="MeshInstance3D" parent="." unique_id=138585664]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 7.21104, -1.32, -15.39483)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree21" type="MeshInstance3D" parent="." unique_id=1890769442]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 7.21104, -0.54, -15.39483)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree22" type="MeshInstance3D" parent="." unique_id=1784316805]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.88567, -1.32, 12.40571)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree23" type="MeshInstance3D" parent="." unique_id=22932951]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.88567, -0.42, 12.40571)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree24" type="MeshInstance3D" parent="." unique_id=177142554]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -17.2998, -1.32, -10.03579)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree25" type="MeshInstance3D" parent="." unique_id=1600075112]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -17.2998, -0.78, -10.03579)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree26" type="MeshInstance3D" parent="." unique_id=859452539]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 15.62845, -1.32, -3.42804)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree27" type="MeshInstance3D" parent="." unique_id=1526561496]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 15.62845, -0.66, -3.42804)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree28" type="MeshInstance3D" parent="." unique_id=1413836992]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -13.23766, -1.32, 18.80862)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree29" type="MeshInstance3D" parent="." unique_id=1614821453]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -13.23766, -0.54, 18.80862)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree30" type="MeshInstance3D" parent="." unique_id=1364851893]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -2.43131, -1.32, -18.8438)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree31" type="MeshInstance3D" parent="." unique_id=596085672]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -2.43131, -0.42, -18.8438)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree32" type="MeshInstance3D" parent="." unique_id=725146080]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 11.46405, -1.32, 9.67345)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree33" type="MeshInstance3D" parent="." unique_id=406504937]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 11.46405, -0.78, 9.67345)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree34" type="MeshInstance3D" parent="." unique_id=1058751739]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -21.98178, -1.32, 0.89525)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree35" type="MeshInstance3D" parent="." unique_id=1993882664]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -21.98178, -0.66, 0.89525)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree36" type="MeshInstance3D" parent="." unique_id=1527139428]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 12.76733, -1.32, -12.68839)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree37" type="MeshInstance3D" parent="." unique_id=1415350664]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 12.76733, -0.54, -12.68839)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree38" type="MeshInstance3D" parent="." unique_id=1456702463]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -0.65645, -1.32, 13.9846)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree39" type="MeshInstance3D" parent="." unique_id=1975354558]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -0.65645, -0.42, 13.9846)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree40" type="MeshInstance3D" parent="." unique_id=1120514044]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -13.44303, -1.32, -16.13335)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree41" type="MeshInstance3D" parent="." unique_id=1448555169]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -13.44303, -0.78, -16.13335)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree42" type="MeshInstance3D" parent="." unique_id=1299323644]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 16.84642, -1.32, 2.27991)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree43" type="MeshInstance3D" parent="." unique_id=183045074]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 16.84642, -0.66, 2.27991)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree44" type="MeshInstance3D" parent="." unique_id=1001998968]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -10.67716, -1.32, 7.41608)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree45" type="MeshInstance3D" parent="." unique_id=1316232222]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -10.67716, -0.54, 7.41608)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree46" type="MeshInstance3D" parent="." unique_id=1928141872]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 4.40613, -1.32, -19.50861)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree47" type="MeshInstance3D" parent="." unique_id=1600542630]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 4.40613, -0.42, -19.50861)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree48" type="MeshInstance3D" parent="." unique_id=450564239]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.94264, -1.32, 13.88937)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree49" type="MeshInstance3D" parent="." unique_id=578854746]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.94264, -0.78, 13.88937)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Tree50" type="MeshInstance3D" parent="." unique_id=5292857]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -21.9055, -1.32, -7.01064)
+material_override = SubResource("ShaderMaterial_7kidt")
+cast_shadow = 0
+mesh = ExtResource("10_3alpg")
+
+[node name="Tree51" type="MeshInstance3D" parent="." unique_id=387353987]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -21.9055, -0.66, -7.01064)
+material_override = SubResource("ShaderMaterial_5rfup")
+cast_shadow = 0
+mesh = ExtResource("11_8go55")
+
+[node name="Part6" type="MeshInstance3D" parent="." unique_id=1901868997]
+transform = Transform3D(9, 0, 0, 0, 4, 0, 0, 0, 9, 33.32226, -1.4, 6.75476)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part7" type="MeshInstance3D" parent="." unique_id=1161472722]
+transform = Transform3D(12, 0, 0, 0, 5.6, 0, 0, 0, 9, 21.13474, -1.4, 26.63311)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part8" type="MeshInstance3D" parent="." unique_id=360937882]
+transform = Transform3D(15, 0, 0, 0, 7.2, 0, 0, 0, 9, -0.99278, -1.4, 33.9855)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part9" type="MeshInstance3D" parent="." unique_id=574115084]
+transform = Transform3D(9, 0, 0, 0, 8.8, 0, 0, 0, 9, -22.65338, -1.4, 25.35398)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part10" type="MeshInstance3D" parent="." unique_id=266799580]
+transform = Transform3D(12, 0, 0, 0, 4, 0, 0, 0, 9, -33.65974, -1.4, 4.79808)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part11" type="MeshInstance3D" parent="." unique_id=679565590]
+transform = Transform3D(15, 0, 0, 0, 5.6, 0, 0, 0, 9, -28.8354, -1.4, -18.01443)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part12" type="MeshInstance3D" parent="." unique_id=460493747]
+transform = Transform3D(9, 0, 0, 0, 7.2, 0, 0, 0, 9, -10.44932, -1.4, -32.35447)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part13" type="MeshInstance3D" parent="." unique_id=1783746480]
+transform = Transform3D(12, 0, 0, 0, 8.8, 0, 0, 0, 9, 12.85124, -1.4, -31.4777)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part14" type="MeshInstance3D" parent="." unique_id=642933059]
+transform = Transform3D(15, 0, 0, 0, 4, 0, 0, 0, 9, 30.10766, -1.4, -15.79647)
+material_override = SubResource("ShaderMaterial_yhf3y")
+cast_shadow = 0
+mesh = ExtResource("12_xsfcc")
+
+[node name="Part15" type="MeshInstance3D" parent="." unique_id=482985566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -1.4, -21)
+material_override = SubResource("ShaderMaterial_x2ydc")
+cast_shadow = 0
+mesh = ExtResource("13_kht6t")
+
+[node name="Part16" type="MeshInstance3D" parent="." unique_id=491640841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5.1, -21)
+material_override = SubResource("ShaderMaterial_nieya")
+cast_shadow = 0
+mesh = ExtResource("14_282u1")
+
+[node name="Part17" type="MeshInstance3D" parent="." unique_id=1193660327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -1.4, -22)
+material_override = SubResource("ShaderMaterial_x2ydc")
+cast_shadow = 0
+mesh = ExtResource("15_ole1w")
+
+[node name="Part18" type="MeshInstance3D" parent="." unique_id=906820255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 8.1, -22)
+material_override = SubResource("ShaderMaterial_nieya")
+cast_shadow = 0
+mesh = ExtResource("16_rkq2h")
+
+[node name="Part19" type="MeshInstance3D" parent="." unique_id=370877911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.4, -21)
+material_override = SubResource("ShaderMaterial_x2ydc")
+cast_shadow = 0
+mesh = ExtResource("17_a2gv8")
+
+[node name="Part20" type="MeshInstance3D" parent="." unique_id=1053342758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.1, -21)
+material_override = SubResource("ShaderMaterial_nieya")
+cast_shadow = 0
+mesh = ExtResource("18_jrlkk")
+
+[node name="Part21" type="MeshInstance3D" parent="." unique_id=1120212784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6, -22)
+material_override = SubResource("ShaderMaterial_x2ydc")
+cast_shadow = 0
+mesh = ExtResource("19_d2l4i")
+
+[node name="Part22" type="MeshInstance3D" parent="." unique_id=1550587173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
+material_override = SubResource("ShaderMaterial_qo0kk")
+cast_shadow = 0
+mesh = ExtResource("22_ysy03")
